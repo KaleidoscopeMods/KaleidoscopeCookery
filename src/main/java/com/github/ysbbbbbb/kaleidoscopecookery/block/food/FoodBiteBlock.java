@@ -2,7 +2,6 @@ package com.github.ysbbbbbb.kaleidoscopecookery.block.food;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.init.registry.FoodBiteAnimateTicks;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.Quality;
-import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.QualityUtils;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,7 +13,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -29,22 +27,20 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
 @SuppressWarnings("deprecation")
 public class FoodBiteBlock extends FoodBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
     /**
-     * 数量比 Quality 的数量多 1，超出范围的表示默认（即旧版数据）
+     * 仅为兼容旧版存档保留的废弃状态属性，当前不再产生实际效果
      */
-    public static final IntegerProperty QUALITY = IntegerProperty.create("quality", 0, Quality.values().length);
-    public static final int DEFAULT_QUALITY = Quality.values().length;
+    public static final @Deprecated IntegerProperty QUALITY = IntegerProperty.create("quality", 0, Quality.values().length);
+    public static final @Deprecated int DEFAULT_QUALITY = Quality.values().length;
 
     protected final FoodProperties foodProperties;
     protected final IntegerProperty bites;
@@ -120,26 +116,15 @@ public class FoodBiteBlock extends FoodBlock {
             return InteractionResult.PASS;
         }
 
-        double radio = 1.0;
-        int qualityNum = state.getValue(QUALITY);
-        if (qualityNum != DEFAULT_QUALITY) {
-            radio = Quality.BY_ID.apply(qualityNum).getRatio();
-        }
-
         player.getFoodData().eat(
-                (int) Math.round(foodProperties.getNutrition() * radio),
-                (float) (foodProperties.getSaturationModifier() * radio)
+                foodProperties.getNutrition(),
+                foodProperties.getSaturationModifier()
         );
 
         for (Pair<MobEffectInstance, Float> pair : foodProperties.getEffects()) {
             MobEffectInstance instance = pair.getFirst();
             if (!level.isClientSide && instance != null && level.random.nextFloat() < pair.getSecond()) {
-                MobEffectInstance newInstance = new MobEffectInstance(
-                        instance.getEffect(),
-                        (int) Math.round(instance.getDuration() * radio),
-                        instance.getAmplifier()
-                );
-                player.addEffect(newInstance);
+                player.addEffect(new MobEffectInstance(instance));
             }
         }
 
@@ -187,40 +172,7 @@ public class FoodBiteBlock extends FoodBlock {
     @Override
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction opposite = context.getHorizontalDirection().getOpposite();
-
-        int quality = DEFAULT_QUALITY;
-        ItemStack itemInHand = context.getItemInHand();
-        if (QualityUtils.hasQuality(itemInHand)) {
-            quality = QualityUtils.getQuality(itemInHand).getId();
-        }
-
-        return this.defaultBlockState()
-                .setValue(FACING, opposite)
-                .setValue(QUALITY, quality);
-    }
-
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        int value = state.getValue(QUALITY);
-
-        // 没有等级系统，默认掉落
-        if (value == DEFAULT_QUALITY) {
-            return drops;
-        }
-        // 吃过一口的，不会掉落原材料，忽略
-        if (state.getValue(bites) != 0) {
-            return drops;
-        }
-        // 查找原材料，然后附加等级标签
-        drops.forEach(stack -> {
-            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof FoodBiteBlock) {
-                Quality quality = Quality.BY_ID.apply(value);
-                QualityUtils.setQuality(stack, quality);
-            }
-        });
-        return drops;
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override

@@ -42,6 +42,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -61,6 +62,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
     private static final String CURRENT_TICK = "CurrentTick";
     private static final String STIR_FRY_COUNT = "StirFryCount";
     private static final String SEED = "Seed";
+    private static final String QUALITY = "Quality";
 
     /**
      * 用于渲染动画时数据
@@ -74,6 +76,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
     private int status = PUT_INGREDIENT;
     private int currentTick = 0;
     private int stirFryCount = 0;
+    private @Nullable Quality quality = null; // 仅用于提示玩家出锅时的品质等级
 
     public PotBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(ModBlocks.POT_BE.get(), pPos, pBlockState);
@@ -181,6 +184,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
             if (this.stirFryCount > 0) {
                 this.result = getItem(SUSPICIOUS_STIR_FRY).getDefaultInstance();
                 this.carrier = Ingredient.of(Items.BOWL);
+                this.quality = null;
             }
             this.currentTick = TAKEOUT_TIME;
             this.setChanged();
@@ -316,6 +320,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         this.result = recipe.assemble(container, level.registryAccess());
         this.currentTick = recipe.time();
         this.stirFryCount = recipe.stirFryCount();
+        this.quality = null;
 
         this.status = COOKING;
         this.refresh();
@@ -327,13 +332,15 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         this.result = recipe.assemble(container, level.registryAccess());
         this.currentTick = recipe.time();
         this.stirFryCount = recipe.stirFryCount();
+        this.quality = null;
 
-        // 计算品质
+        // 计算评分并按倍率调整产出数量
         if (level instanceof ServerLevel serverLevel) {
             // 计算品质
             Quality quality = QualityEvaluator.evaluate(this.inputs, recipe.ingredients(), recipe.getId(), serverLevel.getSeed());
-            // 将品质保存在 NBT 里，供客户端渲染使用
-            QualityUtils.setQuality(this.result, quality);
+            int count = Math.min(this.result.getCount() * quality.getOutputMultiplier(), this.result.getMaxStackSize());
+            this.result.setCount(count);
+            this.quality = quality;
         }
 
         this.status = COOKING;
@@ -346,6 +353,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         this.result = getItem(SUSPICIOUS_STIR_FRY).getDefaultInstance();
         this.currentTick = 10 * 20; // 迷之炒菜时间
         this.stirFryCount = 0; // 迷之炒菜不计翻炒次数
+        this.quality = null;
 
         this.status = COOKING;
         this.refresh();
@@ -357,14 +365,23 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         if (this.status != FINISHED && this.status != BURNT) {
             return false;
         }
-        // 烧焦时取出的是黑暗料理
-        ItemStack finallyResult = this.status == FINISHED ? this.result : getItem(DARK_CUISINE).getDefaultInstance();
 
+        // 烧焦时取出的是黑暗料理
+        boolean isFinished = this.status == FINISHED;
+        ItemStack finallyResult = isFinished ? this.result : getItem(DARK_CUISINE).getDefaultInstance();
+        Quality finishedQuality = isFinished ? this.quality : null;
+        int resultCount = finallyResult.getCount();
+
+        boolean taken;
         if (!this.carrier.isEmpty()) {
-            return this.takeOutWithCarrier(level, user, stack, finallyResult);
+            taken = this.takeOutWithCarrier(level, user, stack, finallyResult);
         } else {
-            return this.takeOutWithoutCarrier(level, user, stack, finallyResult);
+            taken = this.takeOutWithoutCarrier(level, user, stack, finallyResult);
         }
+        if (taken && finishedQuality != null) {
+            QualityUtils.sendFlexResultTip(user, finishedQuality, resultCount);
+        }
+        return taken;
     }
 
     private boolean takeOutWithoutCarrier(Level level, LivingEntity user, ItemStack stack, ItemStack finallyResult) {
@@ -518,6 +535,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         this.status = PUT_INGREDIENT;
         this.currentTick = 0;
         this.stirFryCount = 0;
+        this.quality = null;
         this.setChanged();
         if (level != null) {
             BlockState state = level.getBlockState(worldPosition);
@@ -535,6 +553,9 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         tag.putInt(CURRENT_TICK, this.currentTick);
         tag.putInt(STIR_FRY_COUNT, this.stirFryCount);
         tag.putLong(SEED, this.seed);
+        if (this.quality != null) {
+            tag.putInt(QUALITY, this.quality.getId());
+        }
     }
 
     @Override
@@ -555,6 +576,11 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         this.currentTick = tag.getInt(CURRENT_TICK);
         this.stirFryCount = tag.getInt(STIR_FRY_COUNT);
         this.seed = tag.getLong(SEED);
+        if (tag.contains(QUALITY, Tag.TAG_INT)) {
+            this.quality = Quality.BY_ID.apply(tag.getInt(QUALITY));
+        } else {
+            this.quality = null;
+        }
     }
 
     public List<ItemStack> getInputs() {

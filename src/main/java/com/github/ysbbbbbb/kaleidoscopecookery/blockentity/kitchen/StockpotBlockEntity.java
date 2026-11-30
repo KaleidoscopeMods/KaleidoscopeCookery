@@ -26,6 +26,7 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -65,6 +66,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
     private static final String TAKEOUT_COUNT = "TakeoutCount";
     private static final String SYRUP_USES = "SyrupUses";
     private static final String LID_ITEM = "LidItem";
+    private static final String QUALITY = "Quality";
 
     private final RecipeManager.CachedCheck<StockpotContainer, StockpotRecipe> quickCheck = RecipeManager.createCheck(ModRecipes.STOCKPOT_RECIPE);
     private final RecipeManager.CachedCheck<StockpotContainer, FlexStockpotRecipe> flexQuickCheck = RecipeManager.createCheck(ModRecipes.FLEX_STOCKPOT_RECIPE);
@@ -83,6 +85,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
     private int currentTick = -1;
     private int takeoutCount = 0;
     private int syrupUses = 0;
+    private @Nullable Quality quality = null; // 仅用于提示玩家出锅时的品质等级
     /**
      * 盖子，因为盖子可以当做盾牌，所以会记录很多额外内容，需要专门保存
      */
@@ -300,6 +303,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.currentTick = StockpotRecipeSerializer.DEFAULT_TIME;
         this.takeoutCount = 1;
         this.syrupUses = 0;
+        this.quality = null;
     }
 
     private void applyRecipe(Level level, StockpotContainer container, StockpotRecipe recipe) {
@@ -311,6 +315,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.takeoutCount = recipe.syrup()
                 ? this.syrupUses
                 : Math.min(this.result.getCount(), MAX_TAKEOUT_COUNT);
+        this.quality = null;
     }
 
     private void applyFlexRecipe(Level level, StockpotContainer container, FlexStockpotRecipe recipe) {
@@ -318,16 +323,18 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.visuals = recipe.visuals();
         this.result = recipe.assemble(container, level.registryAccess());
         this.currentTick = recipe.time();
-        this.takeoutCount = Math.min(this.result.getCount(), MAX_TAKEOUT_COUNT);
         this.syrupUses = 0;
+        this.quality = null;
 
-        // 计算品质
+        // 计算评分并按倍率调整产出数量
         if (level instanceof ServerLevel serverLevel) {
             // 计算品质
             Quality quality = QualityEvaluator.evaluate(this.inputs, recipe.ingredients(), recipe.getId(), serverLevel.getSeed());
-            // 将品质保存在 NBT 里，供客户端渲染使用
-            QualityUtils.setQuality(this.result, quality);
+            int finalCount = Math.min(this.result.getCount() * quality.getOutputMultiplier(), MAX_TAKEOUT_COUNT);
+            this.result.setCount(finalCount);
+            this.quality = quality;
         }
+        this.takeoutCount = Math.min(this.result.getCount(), MAX_TAKEOUT_COUNT);
     }
 
     @Nullable
@@ -557,6 +564,12 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
 
         ItemStack resultCopy = this.result.copyWithCount(1);
         ItemUtils.getItemToLivingEntity(user, resultCopy);
+
+        if (this.quality != null) {
+            QualityUtils.sendFlexResultTip(user, this.quality, this.result.getCount());
+            this.quality = null;
+        }
+
         this.takeoutCount--;
         if (this.takeoutCount <= 0) {
             this.resetAfterTakeout();
@@ -595,6 +608,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.currentTick = -1;
         this.takeoutCount = 0;
         this.syrupUses = 0;
+        this.quality = null;
         this.renderEntity = null;
     }
 
@@ -616,6 +630,9 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         tag.putInt(CURRENT_TICK, this.currentTick);
         tag.putInt(TAKEOUT_COUNT, this.takeoutCount);
         tag.putInt(SYRUP_USES, this.syrupUses);
+        if (this.quality != null) {
+            tag.putInt(QUALITY, this.quality.getId());
+        }
         if (!this.lidItem.isEmpty()) {
             tag.put(LID_ITEM, this.lidItem.save(new CompoundTag()));
         }
@@ -648,6 +665,11 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.currentTick = tag.getInt(CURRENT_TICK);
         this.takeoutCount = tag.getInt(TAKEOUT_COUNT);
         this.syrupUses = tag.getInt(SYRUP_USES);
+        if (tag.contains(QUALITY, Tag.TAG_INT)) {
+            this.quality = Quality.BY_ID.apply(tag.getInt(QUALITY));
+        } else {
+            this.quality = null;
+        }
         if (tag.contains(LID_ITEM)) {
             this.lidItem = ItemStack.of(tag.getCompound(LID_ITEM));
         }
