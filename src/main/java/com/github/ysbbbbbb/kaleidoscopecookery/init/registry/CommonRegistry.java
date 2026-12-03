@@ -6,6 +6,7 @@ import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.BambooTrayDispens
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.ChoppingBoardDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.FruitBasketDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.OilPotDispenseBehavior;
+import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.PotDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.StockpotDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.TeapotDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.TeacupBlock;
@@ -152,5 +153,6 @@ public class CommonRegistry {
 
         ChoppingBoardDispenseBehavior.register();
         StockpotDispenseBehavior.register();
+        PotDispenseBehavior.register();
     }
 }

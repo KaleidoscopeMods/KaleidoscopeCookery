@@ -8,6 +8,7 @@ import com.github.ysbbbbbb.kaleidoscopecookery.crafting.recipe.FlexPotRecipe;
 import com.github.ysbbbbbb.kaleidoscopecookery.crafting.recipe.PotRecipe;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.tag.TagMod;
+import com.github.ysbbbbbb.kaleidoscopecookery.inventory.itemhandler.PotInputHandler;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.KitchenShovelItem;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.OilPotItem;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.Quality;
@@ -17,6 +18,7 @@ import com.github.ysbbbbbb.kaleidoscopecookery.util.ItemUtils;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -42,6 +44,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -77,6 +84,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
     private int currentTick = 0;
     private int stirFryCount = 0;
     private @Nullable Quality quality = null; // 仅用于提示玩家出锅时的品质等级
+    private @Nullable LazyOptional<IItemHandler> inputHandler;
 
     public PotBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(ModBlocks.POT_BE.get(), pPos, pBlockState);
@@ -246,19 +254,170 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         return false;
     }
 
-    private void placeOil(Level level, LivingEntity user, RandomSource random) {
+    private void placeOil(Level level, @Nullable LivingEntity user, RandomSource random) {
         this.currentTick = PUT_INGREDIENT_TIME;
         BlockState state = level.getBlockState(worldPosition);
         level.setBlockAndUpdate(worldPosition, state.setValue(HAS_OIL, true).setValue(SHOW_OIL, true));
         level.playSound(user, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1F,
                 (random.nextFloat() - random.nextFloat()) * 0.8F);
-        for (int i = 0; i < 10; i++) {
-            level.addParticle(ParticleTypes.SMOKE,
-                    worldPosition.getX() + 0.5 + random.nextDouble() / 3 * (random.nextBoolean() ? 1 : -1),
-                    worldPosition.getY() + 0.25 + random.nextDouble() / 3,
-                    worldPosition.getZ() + 0.5 + random.nextDouble() / 3 * (random.nextBoolean() ? 1 : -1),
-                    0, 0.05, 0);
+
+        if (level instanceof ServerLevel serverLevel) {
+            for (int i = 0; i < 10; i++) {
+                serverLevel.sendParticles(ParticleTypes.SMOKE,
+                        worldPosition.getX() + 0.5 + random.nextDouble() / 3 * (random.nextBoolean() ? 1 : -1),
+                        worldPosition.getY() + 0.25 + random.nextDouble() / 3,
+                        worldPosition.getZ() + 0.5 + random.nextDouble() / 3 * (random.nextBoolean() ? 1 : -1),
+                        1, 0, 0.05, 0, 0);
+            }
         }
+    }
+
+    public boolean hasOil() {
+        if (this.level == null) {
+            return false;
+        }
+        BlockState state = this.level.getBlockState(this.worldPosition);
+        return state.hasProperty(HAS_OIL) && state.getValue(HAS_OIL);
+    }
+
+    public boolean canInsertOil(ItemStack stack) {
+        if (this.level == null || stack.isEmpty() || this.hasOil()) {
+            return false;
+        }
+        return this.hasHeatSource(this.level) && stack.is(TagMod.OIL);
+    }
+
+    public boolean insertOilByAutomation(Level level) {
+        if (this.hasOil() || !this.hasHeatSource(level)) {
+            return false;
+        }
+        this.placeOil(level, null, level.random);
+        return true;
+    }
+
+    public boolean canInsertIngredient(ItemStack stack) {
+        if (!this.hasOil() || this.status != PUT_INGREDIENT || stack.isEmpty()) {
+            return false;
+        }
+        if (stack.is(TagMod.OIL) || stack.is(TagMod.INGREDIENT_BLOCKLIST)) {
+            return false;
+        }
+        return !TetraCompat.isModularItem(stack);
+    }
+
+    public void insertIngredient(int slot, ItemStack stack) {
+        if (this.level == null || !this.canInsertIngredient(stack)) {
+            return;
+        }
+        if (slot < 0 || slot >= this.inputs.size() || !this.inputs.get(slot).isEmpty()) {
+            return;
+        }
+        this.inputs.set(slot, stack.copyWithCount(1));
+        Item containerItem = ItemUtils.getContainerItem(stack);
+        if (containerItem != Items.AIR) {
+            Block.popResource(this.level, this.worldPosition.above(), containerItem.getDefaultInstance());
+        }
+        this.refresh();
+    }
+
+    public boolean absorbIngredient(Level level, ItemStack stack) {
+        if (this.canInsertOil(stack)) {
+            stack.shrink(1);
+            this.insertOilByAutomation(level);
+            return true;
+        }
+        if (!this.canInsertIngredient(stack)) {
+            return false;
+        }
+
+        boolean absorbed = false;
+        for (int i = 0; i < this.inputs.size() && !stack.isEmpty(); i++) {
+            if (!this.inputs.get(i).isEmpty()) {
+                continue;
+            }
+            Item containerItem = ItemUtils.getContainerItem(stack);
+            this.inputs.set(i, stack.split(1));
+            if (containerItem != Items.AIR) {
+                Block.popResource(level, this.worldPosition.above(), containerItem.getDefaultInstance());
+            }
+            absorbed = true;
+        }
+
+        if (absorbed) {
+            level.playSound(null, this.worldPosition,
+                    SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.2F,
+                    ((level.random.nextFloat() - level.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            this.refresh();
+        }
+        return absorbed;
+    }
+
+    public boolean stirFryByRedstone(Level level) {
+        if (!this.hasOil() || !this.hasHeatSource(level)) {
+            return false;
+        }
+
+        RandomSource random = level.random;
+        if (!level.isClientSide) {
+            this.seed = System.currentTimeMillis();
+        }
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ModParticles.COOKING.get(),
+                    worldPosition.getX() + 0.5 + random.nextDouble() / 3 * (random.nextBoolean() ? 1 : -1),
+                    worldPosition.getY() + 0.1 + random.nextDouble() / 3,
+                    worldPosition.getZ() + 0.5 + random.nextDouble() / 3 * (random.nextBoolean() ? 1 : -1),
+                    1, 0, 0, 0, 0.05);
+        }
+        level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F,
+                1F + (random.nextFloat() - random.nextFloat()) * 0.8F);
+
+        if (this.status == PUT_INGREDIENT && !this.isEmpty()) {
+            this.startCooking(level);
+        }
+        if (this.status == COOKING && this.stirFryCount > 0) {
+            this.stirFryCount--;
+        }
+        this.refresh();
+        return true;
+    }
+
+    public ItemStack takeOutProductByDispenser(Level level, ItemStack stack) {
+        if (this.status != FINISHED && this.status != BURNT) {
+            return ItemStack.EMPTY;
+        }
+        boolean isFinished = this.status == FINISHED;
+
+        if (this.carrier.isEmpty()) {
+            if (!stack.is(TagMod.KITCHEN_SHOVEL)) {
+                return ItemStack.EMPTY;
+            }
+            if (isFinished && this.result.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack out = isFinished ? this.result.copy() : getItem(DARK_CUISINE).getDefaultInstance();
+            this.reset();
+            return out;
+        }
+
+        if (!this.carrier.test(stack)) {
+            return ItemStack.EMPTY;
+        }
+        if (isFinished && this.result.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        stack.shrink(1);
+        if (isFinished) {
+            ItemStack out = this.result.split(1);
+            if (this.result.isEmpty()) {
+                this.reset();
+            } else {
+                this.refresh();
+            }
+            return out;
+        }
+        ItemStack out = getItem(DARK_CUISINE).getDefaultInstance();
+        this.reset();
+        return out;
     }
 
     @Override
@@ -481,6 +640,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
                 }
                 this.inputs.set(i, itemStack.split(1));
                 level.playSound(null, this.worldPosition, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0F, 0.5F);
+                this.refresh();
                 return true;
             }
         }
@@ -507,6 +667,7 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
                 user.hurt(level.damageSources().inFire(), 1);
                 ModTrigger.EVENT.trigger(user, ModEventTriggerType.HURT_WHEN_TAKEOUT_FROM_POT);
             }
+            this.refresh();
             return true;
         }
         return false;
@@ -598,6 +759,16 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         return container;
     }
 
+    public int countIngredients() {
+        int count = 0;
+        for (ItemStack input : this.inputs) {
+            if (!input.isEmpty()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public boolean isEmpty() {
         for (ItemStack stack : this.inputs) {
             if (!stack.isEmpty()) {
@@ -605,6 +776,27 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
             }
         }
         return true;
+    }
+
+    @Override
+    @NotNull
+    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER && !this.remove) {
+            if (this.inputHandler == null) {
+                this.inputHandler = LazyOptional.of(() -> new PotInputHandler(this));
+            }
+            return this.inputHandler.cast();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        if (this.inputHandler != null) {
+            this.inputHandler.invalidate();
+            this.inputHandler = null;
+        }
     }
 
     @Override

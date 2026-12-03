@@ -1,6 +1,8 @@
 package com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser;
 
+import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.PotBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.StockpotBlockEntity;
+import com.github.ysbbbbbb.kaleidoscopecookery.init.tag.TagMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
@@ -25,19 +27,23 @@ public record TakeoutBehavior(@Nullable DispenseItemBehavior oldBehavior) implem
         BlockPos potPos = source.getPos().relative(facing);
 
         ServerLevel level = source.getLevel();
-        if (!(level.getBlockEntity(potPos) instanceof StockpotBlockEntity stockpot)) {
-            if (this.oldBehavior != null) {
-                return this.oldBehavior.dispense(source, stack);
+        BlockEntity blockEntity = level.getBlockEntity(potPos);
+
+        ItemStack product;
+        if (blockEntity instanceof StockpotBlockEntity stockpot) {
+            product = stockpot.takeOutProductByDispenser(level, stack);
+        } else if (blockEntity instanceof PotBlockEntity pot) {
+            product = pot.takeOutProductByDispenser(level, stack);
+            if (product.isEmpty() && stack.is(TagMod.KITCHEN_SHOVEL)) {
+                level.levelEvent(LevelEvent.SOUND_DISPENSER_FAIL, source.getPos(), 0);
+                return stack;
             }
-            return DEFAULT_BEHAVIOR.dispense(source, stack);
+        } else {
+            return fallback(source, stack);
         }
 
-        ItemStack product = stockpot.takeOutProductByDispenser(level, stack);
         if (product.isEmpty()) {
-            if (this.oldBehavior != null) {
-                return this.oldBehavior.dispense(source, stack);
-            }
-            return DEFAULT_BEHAVIOR.dispense(source, stack);
+            return fallback(source, stack);
         }
 
         BlockPos targetPos = potPos.relative(facing);
@@ -53,6 +59,13 @@ public record TakeoutBehavior(@Nullable DispenseItemBehavior oldBehavior) implem
         }
         playSuccessEffects(source, facing);
         return stack;
+    }
+
+    private ItemStack fallback(BlockSource source, ItemStack stack) {
+        if (this.oldBehavior != null) {
+            return this.oldBehavior.dispense(source, stack);
+        }
+        return DEFAULT_BEHAVIOR.dispense(source, stack);
     }
 
     private static void playSuccessEffects(BlockSource source, Direction facing) {
