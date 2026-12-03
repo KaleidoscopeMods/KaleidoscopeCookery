@@ -27,7 +27,6 @@ public class ModCreativeTabs {
                 output.accept(ModItems.OIL_BLOCK.get());
                 output.accept(ModItems.POT.get());
                 output.accept(ModItems.STOCKPOT.get());
-                output.accept(ModItems.STOCKPOT_LID.get());
                 output.accept(ModItems.CHOPPING_BOARD.get());
                 output.accept(ModItems.BAMBOO_TRAY.get());
                 output.accept(ModItems.MILLSTONE.get());

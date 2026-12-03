@@ -49,10 +49,10 @@ public interface IStockpot {
      *
      * @param level 使用者所处的 level
      * @param user  使用者
-     * @param stack 使用者所持有的物品，如果是锅盖则盖上锅盖，如果是空物品则揭开锅盖
+     * @param stack 使用者所持有的物品（目前暂无用处）
      * @return 如果操作成功则返回 true，否则返回 false
      */
-    boolean onLitClick(Level level, LivingEntity user, ItemStack stack);
+    boolean onLitClick(Level level, LivingEntity user, @Deprecated ItemStack stack);
 
     /**
      * 添加汤底到锅中

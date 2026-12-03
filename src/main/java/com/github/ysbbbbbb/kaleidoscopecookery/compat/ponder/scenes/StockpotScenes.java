@@ -98,8 +98,7 @@ public class StockpotScenes {
                 .pointAt(vector.blockSurface(potPos, Direction.WEST))
                 .placeNearTarget();
         scene.overlay().showControls(vector.blockSurface(potPos, Direction.UP), Pointing.DOWN, 35)
-                .rightClick()
-                .withItem(new ItemStack(ModItems.STOCKPOT_LID.get()));
+                .rightClick();
         scene.idle(7);
         scene.world().modifyBlock(potPos, (s) ->
                 s.setValue(StockpotBlock.HAS_LID, true), false);

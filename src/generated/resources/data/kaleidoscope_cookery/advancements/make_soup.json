@@ -17,8 +17,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "kaleidoscope_cookery:stockpot_lid",
-      "nbt": "{Damage:0}"
+      "item": "kaleidoscope_cookery:stockpot"
     },
     "show_toast": true,
     "title": {

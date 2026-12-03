@@ -119,8 +119,7 @@ public class ReiStockpotRecipeCategory implements DisplayCategory<ReiStockpotRec
     public static void registerCategories(CategoryRegistry registry) {
         registry.add(new ReiStockpotRecipeCategory());
         registry.addWorkstations(ReiStockpotRecipeCategory.ID,
-                ReiUtil.ofItem(ModItems.STOCKPOT.get()),
-                ReiUtil.ofItem(ModItems.STOCKPOT_LID.get())
+                ReiUtil.ofItem(ModItems.STOCKPOT.get())
         );
     }
 

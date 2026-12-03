@@ -123,8 +123,7 @@ public class ReiFlexStockpotRecipeCategory implements DisplayCategory<ReiFlexSto
     public static void registerCategories(CategoryRegistry registry) {
         registry.add(new ReiFlexStockpotRecipeCategory());
         registry.addWorkstations(ReiFlexStockpotRecipeCategory.ID,
-                ReiUtil.ofItem(ModItems.STOCKPOT.get()),
-                ReiUtil.ofItem(ModItems.STOCKPOT_LID.get())
+                ReiUtil.ofItem(ModItems.STOCKPOT.get())
         );
     }
 

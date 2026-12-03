@@ -180,7 +180,7 @@ public class BaseAdvancement {
                 .addCriterion("put_soup_base_in_stockpot", ModEventTrigger.create(ModEventTriggerType.PUT_SOUP_BASE_IN_STOCKPOT))
                 .save(saver, modLoc("add_broth"), existingFileHelper);
 
-        Advancement makeSoup = makeTask(ModItems.STOCKPOT_LID.get(), "make_soup")
+        Advancement makeSoup = makeTask(ModItems.STOCKPOT.get(), "make_soup")
                 .parent(addBroth)
                 .addCriterion("use_lid_on_stockpot", ModEventTrigger.create(ModEventTriggerType.USE_LID_ON_STOCKPOT))
                 .save(saver, modLoc("make_soup"), existingFileHelper);
