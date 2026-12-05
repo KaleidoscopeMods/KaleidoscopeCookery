@@ -113,6 +113,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.EIGHT_IMMORTALS_TABLE.get());
                 // 红灯笼
                 output.accept(ModItems.RED_LANTERN.get());
+                output.accept(ModItems.RED_LANTERN_STRING.get());
             }).build());
 
     public static RegistryObject<CreativeModeTab> COOKERY_FOOD_TAB = TABS.register("cookery_food", () -> CreativeModeTab.builder()

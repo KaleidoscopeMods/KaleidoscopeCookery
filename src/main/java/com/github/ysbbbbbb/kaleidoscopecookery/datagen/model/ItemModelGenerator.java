@@ -129,6 +129,9 @@ public class ItemModelGenerator extends ItemModelProvider {
         basicItem(ModItems.HOT_DRY_NOODLES.get());
         basicItem(ModItems.LABA_CONGEE.get());
 
+        basicItem(ModItems.RED_LANTERN.get());
+        basicItem(ModItems.RED_LANTERN_STRING.get());
+
         skewerItem(ModItems.GLOW_BERRY_SKEWER.get(), "glow_berry_skewer");
         skewerItem(ModItems.SWEET_BERRY_SKEWER.get(), "sweet_berry_skewer");
         skewerItem(ModItems.CHORUS_FRUIT_SKEWER.get(), "chorus_fruit_skewer");
@@ -266,7 +269,6 @@ public class ItemModelGenerator extends ItemModelProvider {
         withExistingParent("chair_warped", modLoc("block/chair/warped"));
 
         withExistingParent("long_bench", modLoc("block/long_bench/single"));
-        withExistingParent("red_lantern", modLoc("block/red_lantern"));
 
         withExistingParent("table_oak", modLoc("block/table/oak_single"));
         withExistingParent("table_spruce", modLoc("block/table/spruce_single"));

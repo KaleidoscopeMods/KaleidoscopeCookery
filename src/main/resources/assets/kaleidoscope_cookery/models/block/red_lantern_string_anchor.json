@@ -1,0 +1,40 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#knot"
+        },
+        "east": {
+          "texture": "#knot"
+        },
+        "north": {
+          "texture": "#knot"
+        },
+        "south": {
+          "texture": "#knot"
+        },
+        "up": {
+          "texture": "#knot"
+        },
+        "west": {
+          "texture": "#knot"
+        }
+      },
+      "from": [
+        6.5,
+        0,
+        6.5
+      ],
+      "to": [
+        9.5,
+        3,
+        9.5
+      ]
+    }
+  ],
+  "textures": {
+    "knot": "minecraft:block/stripped_oak_log",
+    "particle": "minecraft:block/stripped_oak_log"
+  }
+}

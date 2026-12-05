@@ -1,3 +1,6 @@
 {
-  "parent": "kaleidoscope_cookery:block/red_lantern"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kaleidoscope_cookery:item/red_lantern"
+  }
 }

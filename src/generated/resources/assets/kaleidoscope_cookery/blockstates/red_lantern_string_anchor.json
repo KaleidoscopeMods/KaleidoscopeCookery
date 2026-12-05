@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "kaleidoscope_cookery:block/red_lantern_string_anchor",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "kaleidoscope_cookery:block/red_lantern_string_anchor",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kaleidoscope_cookery:block/red_lantern_string_anchor",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "kaleidoscope_cookery:block/red_lantern_string_anchor",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "kaleidoscope_cookery:block/red_lantern_string_anchor"
+    },
+    "facing=west": {
+      "model": "kaleidoscope_cookery:block/red_lantern_string_anchor",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

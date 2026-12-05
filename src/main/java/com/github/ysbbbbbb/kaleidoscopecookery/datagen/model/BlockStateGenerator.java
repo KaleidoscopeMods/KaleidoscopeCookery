@@ -223,6 +223,7 @@ public class BlockStateGenerator extends BlockStateProvider {
 
         longBench(ModBlocks.LONG_BENCH);
         simpleBlock(ModBlocks.RED_LANTERN.get(), new ModelFile.UncheckedModelFile(modLoc("block/red_lantern")));
+        directionalBlock(ModBlocks.RED_LANTERN_STRING_ANCHOR.get(), new ModelFile.UncheckedModelFile(modLoc("block/red_lantern_string_anchor")));
 
         table(ModBlocks.TABLE_OAK, "oak");
         table(ModBlocks.TABLE_SPRUCE, "spruce");

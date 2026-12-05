@@ -55,6 +55,7 @@ public class ClientSetupEvent {
         BlockEntityRenderers.register(ModBlocks.TEAPOT_BE.get(), TeapotBlockEntityRender::new);
         BlockEntityRenderers.register(ModBlocks.TRASH_CAN_BE.get(), TrashCanBlockEntityRender::new);
         BlockEntityRenderers.register(ModBlocks.TEA_BANNER_BE.get(), TeaBannerBlockEntityRenderer::new);
+        BlockEntityRenderers.register(ModBlocks.RED_LANTERN_STRING_ANCHOR_BE.get(), RedLanternStringAnchorBlockEntityRenderer::new);
     }
 
     @SubscribeEvent

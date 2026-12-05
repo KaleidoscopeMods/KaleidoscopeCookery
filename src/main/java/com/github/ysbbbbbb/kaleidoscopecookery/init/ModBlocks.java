@@ -97,6 +97,7 @@ public class ModBlocks {
 
     public static RegistryObject<Block> LONG_BENCH = BLOCKS.register("long_bench", LongBenchBlock::new);
     public static RegistryObject<Block> RED_LANTERN = BLOCKS.register("red_lantern", RedLanternBlock::new);
+    public static RegistryObject<Block> RED_LANTERN_STRING_ANCHOR = BLOCKS.register("red_lantern_string_anchor", RedLanternStringAnchorBlock::new);
     public static RegistryObject<Block> EIGHT_IMMORTALS_TABLE = BLOCKS.register("eight_immortals_table", EightImmortalsTableBlock::new);
 
     public static RegistryObject<Block> CANDIED_GLOW_BERRY_SKEWER_UPRIGHT = candiedSkewer(
@@ -202,6 +203,9 @@ public class ModBlocks {
 
     public static RegistryObject<BlockEntityType<TeaBannerBlockEntity>> TEA_BANNER_BE = BLOCK_ENTITIES.register("tea_banner",
             () -> BlockEntityType.Builder.of(TeaBannerBlockEntity::new, TEA_BANNER.get()).build(null));
+
+    public static RegistryObject<BlockEntityType<RedLanternStringAnchorBlockEntity>> RED_LANTERN_STRING_ANCHOR_BE = BLOCK_ENTITIES.register("red_lantern_string_anchor",
+            () -> BlockEntityType.Builder.of(RedLanternStringAnchorBlockEntity::new, RED_LANTERN_STRING_ANCHOR.get()).build(null));
 
     public static RegistryObject<BlockEntityType<SteamerBlockEntity>> STEAMER_BE = BLOCK_ENTITIES.register("steamer",
             () -> BlockEntityType.Builder.of(SteamerBlockEntity::new, STEAMER.get()).build(null));

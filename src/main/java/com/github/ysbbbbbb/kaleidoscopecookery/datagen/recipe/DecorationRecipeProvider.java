@@ -84,6 +84,14 @@ public class DecorationRecipeProvider extends ModRecipeProvider {
                 .unlockedBy("has_red_dye", has(Items.RED_DYE))
                 .save(consumer);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.RED_LANTERN_STRING.get())
+                .pattern("L")
+                .pattern("R")
+                .define('L', Items.LEAD)
+                .define('R', ModItems.RED_LANTERN.get())
+                .unlockedBy("has_red_lantern", has(ModItems.RED_LANTERN.get()))
+                .save(consumer);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.EIGHT_IMMORTALS_TABLE.get())
                 .pattern("FPF")
                 .pattern("PPP")
