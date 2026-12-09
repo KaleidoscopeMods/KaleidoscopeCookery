@@ -201,9 +201,10 @@ public class ModCreativeTabs {
 
                 // 硬菜
                 FoodBiteRegistry.FOOD_DATA_MAP.keySet().forEach(foodName -> {
-                    // 疙瘩汤之前加入厚切火腿片
+                    // 疙瘩汤之前加入厚切火腿片与大力神火腿棒
                     if (foodName.equals(FoodBiteRegistry.DOUGH_DROP_SOUP)) {
                         output.accept(ModItems.COLD_CUT_HAM_SLICES.get());
+                        output.accept(ModItems.HERCULES_HAM_BAT.get());
                     }
                     var foodItem = ForgeRegistries.ITEMS.getValue(foodName);
                     if (foodItem != null) {

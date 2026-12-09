@@ -218,5 +218,6 @@ public final class ModItems {
 
     // 特殊
     public static RegistryObject<Item> COLD_CUT_HAM_SLICES = ITEMS.register("cold_cut_ham_slices", () -> new LiftBlockItem(ModBlocks.COLD_CUT_HAM_SLICES.get(), "cold_cut_ham_slices"));
+    public static RegistryObject<Item> HERCULES_HAM_BAT = ITEMS.register("hercules_ham_bat", () -> new HerculesHamBatItem(ModBlocks.HERCULES_HAM_BAT.get(), "hercules_ham_bat"));
 }
 

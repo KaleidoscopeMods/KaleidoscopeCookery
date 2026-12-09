@@ -148,10 +148,15 @@ public class ShapelessRecipeProvider extends ModRecipeProvider {
                 .save(consumer, modLoc("cold_roasted_meat"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.COLD_CUT_HAM_SLICES.get(), 1)
-                .requires(ModItems.COOKED_PORK_BELLY.get(), 8)
-                .requires(Items.BOWL)
-                .unlockedBy("has_cooked_pork_belly", has(ModItems.COOKED_PORK_BELLY.get()))
-                .save(consumer, modLoc("cold_cut_ham_slices"));
+                .requires(FoodBiteRegistry.getItem(FoodBiteRegistry.COLD_ROASTED_MEAT), 4)
+                .unlockedBy("has_cold_roasted_meat", has(FoodBiteRegistry.getItem(FoodBiteRegistry.COLD_ROASTED_MEAT)))
+                .save(recipe -> consumer.accept(new ShapelessRemainderFinishedRecipe(recipe, Items.BOWL, 3)),
+                        modLoc("cold_cut_ham_slices"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.HERCULES_HAM_BAT.get(), 1)
+                .requires(FoodBiteRegistry.getItem(FoodBiteRegistry.PAN_SEARED_MONSTER_MEAT), 9)
+                .unlockedBy("has_pan_seared_monster_meat", has(FoodBiteRegistry.getItem(FoodBiteRegistry.PAN_SEARED_MONSTER_MEAT)))
+                .save(consumer, modLoc("hercules_ham_bat"));
 
         // 盖饭类
         addRiceBowlRecipe(consumer,

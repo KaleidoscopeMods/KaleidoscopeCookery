@@ -8,6 +8,7 @@ import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.EmptyCupBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.TeacupBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.food.FoodBiteBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.food.FoodBiteOneByTwoBlock;
+import com.github.ysbbbbbb.kaleidoscopecookery.block.food.FoodBiteThreeByThreeBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.kitchen.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.misc.ChiliRistraBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.misc.StrungMushroomsBlock;
@@ -299,6 +300,20 @@ public class BlockStateGenerator extends BlockStateProvider {
                 }
                 return new ModelFile.UncheckedModelFile(modLoc("block/strung_mushrooms/body"));
             }
+        });
+
+        ModelFile herculesHamBatEmpty = models().getBuilder("hercules_ham_bat_empty")
+                .texture("particle", modLoc("block/hercules_ham_bat"));
+        horizontalBlock(ModBlocks.HERCULES_HAM_BAT.get(), blockState -> {
+            if (blockState.getValue(FoodBiteThreeByThreeBlock.PART) != NinePart.CENTER) {
+                return herculesHamBatEmpty;
+            }
+            if (blockState.getBlock() instanceof FoodBiteBlock foodBiteBlock) {
+                int bites = blockState.getValue(foodBiteBlock.getBites());
+                ResourceLocation texture = modLoc("block/food/hercules_ham_bat/hercules_ham_bat_%d".formatted(bites));
+                return new ModelFile.UncheckedModelFile(texture);
+            }
+            return herculesHamBatEmpty;
         });
     }
 

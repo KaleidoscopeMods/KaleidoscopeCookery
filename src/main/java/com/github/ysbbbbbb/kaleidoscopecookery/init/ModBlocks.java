@@ -5,11 +5,12 @@ import com.github.ysbbbbbb.kaleidoscopecookery.block.crop.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.decoration.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.ClayPotMilkTeaBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.EmptyCupBlock;
+import com.github.ysbbbbbb.kaleidoscopecookery.block.food.ColdCutHamSlicesBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.food.FoodBiteThreeByThreeBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.kitchen.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.misc.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.decoration.*;
-import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.food.FoodBiteThreeByThreeBlockEntity;
+import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.food.ColdCutHamSlicesBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.misc.TrashCanBlockEntity;
 import net.minecraft.world.item.Item;
@@ -151,8 +152,13 @@ public class ModBlocks {
     );
 
     public static RegistryObject<Block> COLD_CUT_HAM_SLICES = BLOCKS.register(
-            "cold_cut_ham_slices", () -> new FoodBiteThreeByThreeBlock(
+            "cold_cut_ham_slices", () -> new ColdCutHamSlicesBlock(
             ModFoods.COLD_CUT_HAM_SLICES_BLOCK, 8, null
+    ));
+
+    public static RegistryObject<Block> HERCULES_HAM_BAT = BLOCKS.register(
+            "hercules_ham_bat", () -> new FoodBiteThreeByThreeBlock(
+            ModFoods.HERCULES_HAM_BAT_BLOCK, 8, null
     ));
 
     public static RegistryObject<Block> BAMBOO_TUBE_RICE = BLOCKS.register("bamboo_tube_rice", StackableFoodBlock.create()
@@ -219,8 +225,8 @@ public class ModBlocks {
     public static RegistryObject<BlockEntityType<TrashCanBlockEntity>> TRASH_CAN_BE = BLOCK_ENTITIES.register("trash_can",
             () -> BlockEntityType.Builder.of(TrashCanBlockEntity::new, TRASH_CAN.get()).build(null));
 
-    public static RegistryObject<BlockEntityType<FoodBiteThreeByThreeBlockEntity>> FOOD_BITE_THREE_BY_THREE_BE = BLOCK_ENTITIES.register("food_bite_three_by_three",
-            () -> BlockEntityType.Builder.of(FoodBiteThreeByThreeBlockEntity::new, COLD_CUT_HAM_SLICES.get()).build(null));
+    public static RegistryObject<BlockEntityType<ColdCutHamSlicesBlockEntity>> COLD_CUT_HAM_SLICES_BE = BLOCK_ENTITIES.register("cold_cut_ham_slices",
+            () -> BlockEntityType.Builder.of(ColdCutHamSlicesBlockEntity::new, COLD_CUT_HAM_SLICES.get()).build(null));
 
     public static RegistryObject<BlockEntityType<ChairBlockEntity>> CHAIR_BE = BLOCK_ENTITIES.register("chair", () -> BlockEntityType.Builder.of(ChairBlockEntity::new,
             CHAIR_OAK.get(), CHAIR_SPRUCE.get(), CHAIR_ACACIA.get(), CHAIR_BAMBOO.get(),

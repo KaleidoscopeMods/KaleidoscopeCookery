@@ -20,4 +20,14 @@ public class CustomArmPose {
             model.leftArm.zRot = Mth.PI * 0.025f;
         }
     });
+
+    /**
+     * 玩家双手举起大力神火腿棒的动画
+     */
+    public static final HumanoidModel.ArmPose TWO_HAND_LIFT_POSE = HumanoidModel.ArmPose.create("KC_TWO_HAND_LIFT", true, (model, entity, arm) -> {
+        model.rightArm.xRot = -Mth.PI * 0.75f;
+        model.rightArm.zRot = Mth.PI * 0.125f;
+        model.leftArm.xRot = -Mth.PI * 0.75f;
+        model.leftArm.zRot = -Mth.PI * 0.125f;
+    });
 }
