@@ -19,6 +19,9 @@ public class ModSounds {
     public static final RegistryObject<SoundEvent> BLOCK_KITCHEN_SHELF = registerSound("block.kitchen_shelf");
     public static final RegistryObject<SoundEvent> ENTITY_FART = registerSound("entity.fart");
     public static final RegistryObject<SoundEvent> ITEM_DOUGH_TRANSFORM = registerSound("item.dough_transform");
+    public static final RegistryObject<SoundEvent> ITEM_RECIPE_BINDER_OPEN = registerSound("item.recipe_binder.open");
+    public static final RegistryObject<SoundEvent> ITEM_RECIPE_BINDER_FLIP = registerSound("item.recipe_binder.flip");
+    public static final RegistryObject<SoundEvent> ITEM_RECIPE_BINDER_CLOSE = registerSound("item.recipe_binder.close");
 
     private static RegistryObject<SoundEvent> registerSound(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createFixedRangeEvent(new ResourceLocation(KaleidoscopeCookery.MOD_ID, name), 16.0F));

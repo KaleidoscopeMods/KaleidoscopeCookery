@@ -150,8 +150,9 @@ public class TagItem extends ItemTagsProvider {
                 BOWL,
                 // 玻璃瓶
                 GLASS_BOTTLE,
-                // 本模组的食谱
-                ModItems.RECIPE_ITEM.get()
+                // 本模组的食谱与菜谱夹
+                ModItems.RECIPE_ITEM.get(),
+                ModItems.RECIPE_BINDER.get()
         );
 
         // 原版兼容

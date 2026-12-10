@@ -51,6 +51,7 @@ public final class ModItems {
     public static RegistryObject<Item> FRUIT_BASKET = ITEMS.register("fruit_basket", FruitBasketItem::new);
     public static RegistryObject<Item> SCARECROW = ITEMS.register("scarecrow", ScarecrowItem::new);
     public static RegistryObject<Item> RECIPE_ITEM = ITEMS.register("recipe_item", RecipeItem::new);
+    public static RegistryObject<Item> RECIPE_BINDER = ITEMS.register("recipe_binder", RecipeBinderItem::new);
     public static RegistryObject<Item> TRANSMUTATION_LUNCH_BAG = ITEMS.register("transmutation_lunch_bag", TransmutationLunchBagItem::new);
     public static RegistryObject<Item> TEA_BANNER = ITEMS.register("tea_banner", TeaBannerItem::new);
 

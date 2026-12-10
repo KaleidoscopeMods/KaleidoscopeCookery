@@ -29,6 +29,7 @@ public class ClientSetupEvent {
         event.enqueueWork(() -> ItemProperties.register(ModItems.OIL_POT.get(), OilPotItem.HAS_OIL_PROPERTY, OilPotItem::getTexture));
         event.enqueueWork(() -> ItemProperties.register(ModItems.RAW_DOUGH.get(), RawDoughItem.PULL_PROPERTY, RawDoughItem::getTexture));
         event.enqueueWork(() -> ItemProperties.register(ModItems.RECIPE_ITEM.get(), RecipeItem.HAS_RECIPE_PROPERTY, RecipeItem::getTexture));
+        event.enqueueWork(() -> ItemProperties.register(ModItems.RECIPE_BINDER.get(), RecipeBinderItem.RECIPE_BINDER_STATE_PROPERTY, RecipeBinderItem::getTexture));
         event.enqueueWork(() -> ItemProperties.register(ModItems.TRANSMUTATION_LUNCH_BAG.get(), TransmutationLunchBagItem.HAS_ITEMS_PROPERTY, TransmutationLunchBagItem::getTexture));
         event.enqueueWork(() -> ItemProperties.register(ModItems.STEAMER.get(), SteamerItem.HAS_ITEMS, SteamerItem::getTexture));
 
@@ -65,6 +66,7 @@ public class ClientSetupEvent {
         event.registerAbove(CROSSHAIR.id(), "trash_can_overlay", new TrashCanOverlay());
         event.registerAbove(CROSSHAIR.id(), "steamer_overlay", new SteamerOverlay());
         event.registerAbove(CROSSHAIR.id(), "kitchen_shelf_overlay", new KitchenShelfOverlay());
+        event.registerAbove(CROSSHAIR.id(), "recipe_binder_overlay", new RecipeBinderOverlay());
     }
 
     @SubscribeEvent

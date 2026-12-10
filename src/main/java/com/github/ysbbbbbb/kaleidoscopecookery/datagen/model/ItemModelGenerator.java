@@ -188,6 +188,17 @@ public class ItemModelGenerator extends ItemModelProvider {
                     .override().model(hasRecipe).predicate(RecipeItem.HAS_RECIPE_PROPERTY, 1).end();
         }
 
+        ResourceLocation recipeBinder = ForgeRegistries.ITEMS.getKey(ModItems.RECIPE_BINDER.get());
+        if (recipeBinder != null) {
+            ItemModelBuilder normal = basicItem(new ResourceLocation(KaleidoscopeCookery.MOD_ID, "recipe_binder_normal"));
+            ItemModelBuilder open = basicItem(new ResourceLocation(KaleidoscopeCookery.MOD_ID, "recipe_binder_open"));
+            ItemModelBuilder selected = basicItem(new ResourceLocation(KaleidoscopeCookery.MOD_ID, "recipe_binder_selected"));
+            getBuilder(recipeBinder.toString())
+                    .override().model(normal).predicate(RecipeBinderItem.RECIPE_BINDER_STATE_PROPERTY, RecipeBinderItem.NORMAL).end()
+                    .override().model(open).predicate(RecipeBinderItem.RECIPE_BINDER_STATE_PROPERTY, RecipeBinderItem.OPEN).end()
+                    .override().model(selected).predicate(RecipeBinderItem.RECIPE_BINDER_STATE_PROPERTY, RecipeBinderItem.SELECTED).end();
+        }
+
         ResourceLocation bagItem = ForgeRegistries.ITEMS.getKey(ModItems.TRANSMUTATION_LUNCH_BAG.get());
         if (bagItem != null) {
             ItemModelBuilder noItems = basicItem(new ResourceLocation(KaleidoscopeCookery.MOD_ID, "transmutation_lunch_bag_no_items"));

@@ -1,0 +1,22 @@
+{
+  "overrides": [
+    {
+      "model": "kaleidoscope_cookery:item/recipe_binder_normal",
+      "predicate": {
+        "kaleidoscope_cookery:recipe_binder_state": 0.0
+      }
+    },
+    {
+      "model": "kaleidoscope_cookery:item/recipe_binder_open",
+      "predicate": {
+        "kaleidoscope_cookery:recipe_binder_state": 1.0
+      }
+    },
+    {
+      "model": "kaleidoscope_cookery:item/recipe_binder_selected",
+      "predicate": {
+        "kaleidoscope_cookery:recipe_binder_state": 2.0
+      }
+    }
+  ]
+}

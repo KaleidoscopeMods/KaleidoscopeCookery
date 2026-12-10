@@ -263,6 +263,16 @@ public class ShapedRecipeProvider extends ModRecipeProvider {
                 .unlockedBy("has_paper", has(Items.PAPER))
                 .save(consumer);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.RECIPE_BINDER.get())
+                .pattern("SB")
+                .pattern("IB")
+                .pattern("SB")
+                .define('S', Items.STRING)
+                .define('I', Items.IRON_NUGGET)
+                .define('B', Items.BOOK)
+                .unlockedBy("has_book", has(Items.BOOK))
+                .save(consumer);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.STEAMER.get())
                 .pattern("TTT")
                 .pattern("BBB")
