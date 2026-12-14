@@ -21,6 +21,7 @@ import com.github.ysbbbbbb.kaleidoscopecookery.inventory.itemhandler.StockpotInp
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.Quality;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.QualityEvaluator;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.QualityUtils;
+import com.github.ysbbbbbb.kaleidoscopecookery.util.BlockDrop;
 import com.github.ysbbbbbb.kaleidoscopecookery.util.ItemUtils;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.core.BlockPos;
@@ -39,6 +40,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -73,6 +75,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
     private static final String CURRENT_TICK = "CurrentTick";
     private static final String TAKEOUT_COUNT = "TakeoutCount";
     private static final String SYRUP_USES = "SyrupUses";
+    private static final String LID_ITEM = "LidItem";
     private static final String QUALITY = "Quality";
 
     private final RecipeManager.CachedCheck<StockpotContainer, StockpotRecipe> quickCheck = RecipeManager.createCheck(ModRecipes.STOCKPOT_RECIPE);
@@ -93,6 +96,10 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
     private int takeoutCount = 0;
     private int syrupUses = 0;
     private @Nullable Quality quality = null; // 仅用于提示玩家出锅时的品质等级
+    /**
+     * 盖子，因为盖子可以当做盾牌，所以会记录很多额外内容，需要专门保存
+     */
+    private ItemStack lidItem = ItemStack.EMPTY;
     private @Nullable LazyOptional<IItemHandler> inputHandler;
 
     public StockpotBlockEntity(BlockPos pPos, BlockState pBlockState) {
@@ -229,16 +236,59 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
     @Override
     public boolean onLitClick(Level level, LivingEntity user, ItemStack stack) {
         BlockState blockState = level.getBlockState(worldPosition);
-        boolean newHasLid = !this.hasLid();
-        level.setBlockAndUpdate(worldPosition, blockState.setValue(StockpotBlock.HAS_LID, newHasLid));
+        boolean hasLid = this.hasLid();
 
-        if (newHasLid) {
-            level.playSound(null, worldPosition, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.5F, 0.5F);
+        // 第一种情况，放上盖子
+        if (!hasLid && stack.is(ModItems.STOCKPOT_LID.get())) {
+            this.setLidItem(stack.split(1));
+            this.setChanged();
+            level.setBlockAndUpdate(worldPosition, blockState.setValue(StockpotBlock.HAS_LID, true));
+            user.playSound(SoundEvents.LANTERN_PLACE, 0.5F, 0.5F);
             ModTrigger.EVENT.trigger(user, ModEventTriggerType.USE_LID_ON_STOCKPOT);
-        } else {
-            level.playSound(null, worldPosition, SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 0.5F, 0.5F);
+            return true;
         }
+
+        // 第二种情况，取下盖子
+        if (hasLid) {
+            ItemStack lid = this.getLidItem().isEmpty() ? ModItems.STOCKPOT_LID.get().getDefaultInstance() : this.getLidItem().copy();
+            this.setLidItem(ItemStack.EMPTY);
+            if (stack.isEmpty()) {
+                user.setItemInHand(InteractionHand.MAIN_HAND, lid);
+            } else {
+                BlockDrop.popResource(level, worldPosition, 0.5, lid);
+            }
+            this.setChanged();
+            level.setBlockAndUpdate(worldPosition, blockState.setValue(StockpotBlock.HAS_LID, false));
+            user.playSound(SoundEvents.LANTERN_BREAK, 0.5F, 0.5F);
+            return true;
+        }
+
+        return false;
+    }
+
+    public boolean putLidByDispenser(Level level, ItemStack stack) {
+        if (this.hasLid() || !stack.is(ModItems.STOCKPOT_LID.get())) {
+            return false;
+        }
+        BlockState blockState = level.getBlockState(worldPosition);
+        this.setLidItem(stack.split(1));
+        this.setChanged();
+        level.setBlockAndUpdate(worldPosition, blockState.setValue(StockpotBlock.HAS_LID, true));
+        level.playSound(null, worldPosition, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.5F, 0.5F);
         return true;
+    }
+
+    public void popLid(Level level) {
+        if (!this.hasLid()) {
+            return;
+        }
+        BlockState blockState = level.getBlockState(worldPosition);
+        ItemStack lid = this.getLidItem().isEmpty() ? ModItems.STOCKPOT_LID.get().getDefaultInstance() : this.getLidItem().copy();
+        this.setLidItem(ItemStack.EMPTY);
+        this.setChanged();
+        level.setBlockAndUpdate(worldPosition, blockState.setValue(StockpotBlock.HAS_LID, false));
+        BlockDrop.popResource(level, worldPosition, 0.5, lid);
+        level.playSound(null, worldPosition, SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 0.5F, 0.5F);
     }
 
     public StockpotContainer getContainer() {
@@ -419,7 +469,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         if (this.hasLid() || this.status != PUT_INGREDIENT || stack.isEmpty()) {
             return false;
         }
-        if (stack.is(TagMod.INGREDIENT_BLOCKLIST)) {
+        if (stack.is(ModItems.STOCKPOT_LID.get()) || stack.is(TagMod.INGREDIENT_BLOCKLIST)) {
             return false;
         }
         return !TetraCompat.isModularItem(stack);
@@ -737,6 +787,9 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         if (this.quality != null) {
             tag.putInt(QUALITY, this.quality.getId());
         }
+        if (!this.lidItem.isEmpty()) {
+            tag.put(LID_ITEM, this.lidItem.save(new CompoundTag()));
+        }
     }
 
     @Override
@@ -770,6 +823,9 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
             this.quality = Quality.BY_ID.apply(tag.getInt(QUALITY));
         } else {
             this.quality = null;
+        }
+        if (tag.contains(LID_ITEM)) {
+            this.lidItem = ItemStack.of(tag.getCompound(LID_ITEM));
         }
     }
 
@@ -814,6 +870,14 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
     @Nullable
     public ISoupBase getSoupBase() {
         return SoupBaseManager.getSoupBase(this.soupBaseId);
+    }
+
+    public ItemStack getLidItem() {
+        return lidItem;
+    }
+
+    public void setLidItem(ItemStack lidItem) {
+        this.lidItem = lidItem;
     }
 
     @Override

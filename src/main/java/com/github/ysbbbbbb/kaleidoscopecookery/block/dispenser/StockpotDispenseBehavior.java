@@ -54,6 +54,10 @@ public final class StockpotDispenseBehavior {
             DispenserBlock.registerBehavior(carrier, new TakeoutBehavior(oldBehavior));
         }
 
+        // 锅盖盖上
+        Item stockpotLid = ModItems.STOCKPOT_LID.get();
+        DispenserBlock.registerBehavior(stockpotLid, new StockpotLidBehavior());
+
         // 糖葫芦果串
         TakeoutBehavior skewerBehavior = new TakeoutBehavior(null);
         for (Item skewer : SKEWERS) {
