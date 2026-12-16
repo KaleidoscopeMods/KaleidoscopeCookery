@@ -5,11 +5,12 @@ import com.github.ysbbbbbb.kaleidoscopecookery.block.crop.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.decoration.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.ClayPotMilkTeaBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.EmptyCupBlock;
+import com.github.ysbbbbbb.kaleidoscopecookery.block.food.ColdCutHamSlicesBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.food.FoodBiteThreeByThreeBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.kitchen.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.misc.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.decoration.*;
-import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.food.FoodBiteThreeByThreeBlockEntity;
+import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.food.ColdCutHamSlicesBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.misc.TrashCanBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -97,6 +98,7 @@ public class ModBlocks {
 
     public static DeferredBlock<Block> LONG_BENCH = BLOCKS.register("long_bench", LongBenchBlock::new);
     public static DeferredBlock<Block> RED_LANTERN = BLOCKS.register("red_lantern", RedLanternBlock::new);
+    public static DeferredBlock<Block> RED_LANTERN_STRING_ANCHOR = BLOCKS.register("red_lantern_string_anchor", RedLanternStringAnchorBlock::new);
     public static DeferredBlock<Block> EIGHT_IMMORTALS_TABLE = BLOCKS.register("eight_immortals_table", EightImmortalsTableBlock::new);
 
     public static DeferredBlock<Block> CANDIED_GLOW_BERRY_SKEWER_UPRIGHT = candiedSkewer(
@@ -150,9 +152,14 @@ public class ModBlocks {
     );
 
     public static DeferredBlock<Block> COLD_CUT_HAM_SLICES = BLOCKS.register(
-            "cold_cut_ham_slices", () -> new FoodBiteThreeByThreeBlock(
+            "cold_cut_ham_slices", () -> new ColdCutHamSlicesBlock(
             ModFoods.COLD_CUT_HAM_SLICES_BLOCK, 8, null
     ));
+
+    public static DeferredBlock<Block> HERCULES_HAM_BAT = BLOCKS.register(
+            "hercules_ham_bat", () -> new FoodBiteThreeByThreeBlock(
+                    ModFoods.HERCULES_HAM_BAT_BLOCK, 8, null
+            ));
 
     public static DeferredBlock<Block> BAMBOO_TUBE_RICE = BLOCKS.register("bamboo_tube_rice", StackableFoodBlock.create()
             .maxCount(4)
@@ -203,6 +210,9 @@ public class ModBlocks {
     public static Supplier<BlockEntityType<TeaBannerBlockEntity>> TEA_BANNER_BE = BLOCK_ENTITIES.register("tea_banner",
             () -> BlockEntityType.Builder.of(TeaBannerBlockEntity::new, TEA_BANNER.get()).build(null));
 
+    public static Supplier<BlockEntityType<RedLanternStringAnchorBlockEntity>> RED_LANTERN_STRING_ANCHOR_BE = BLOCK_ENTITIES.register("red_lantern_string_anchor",
+            () -> BlockEntityType.Builder.of(RedLanternStringAnchorBlockEntity::new, RED_LANTERN_STRING_ANCHOR.get()).build(null));
+
     public static Supplier<BlockEntityType<SteamerBlockEntity>> STEAMER_BE = BLOCK_ENTITIES.register("steamer",
             () -> BlockEntityType.Builder.of(SteamerBlockEntity::new, STEAMER.get()).build(null));
 
@@ -215,8 +225,8 @@ public class ModBlocks {
     public static Supplier<BlockEntityType<TrashCanBlockEntity>> TRASH_CAN_BE = BLOCK_ENTITIES.register("trash_can",
             () -> BlockEntityType.Builder.of(TrashCanBlockEntity::new, TRASH_CAN.get()).build(null));
 
-    public static Supplier<BlockEntityType<FoodBiteThreeByThreeBlockEntity>> FOOD_BITE_THREE_BY_THREE_BE = BLOCK_ENTITIES.register("food_bite_three_by_three",
-            () -> BlockEntityType.Builder.of(FoodBiteThreeByThreeBlockEntity::new, COLD_CUT_HAM_SLICES.get()).build(null));
+    public static Supplier<BlockEntityType<ColdCutHamSlicesBlockEntity>> COLD_CUT_HAM_SLICES_BE = BLOCK_ENTITIES.register("cold_cut_ham_slices",
+            () -> BlockEntityType.Builder.of(ColdCutHamSlicesBlockEntity::new, COLD_CUT_HAM_SLICES.get()).build(null));
 
     public static Supplier<BlockEntityType<ChairBlockEntity>> CHAIR_BE = BLOCK_ENTITIES.register("chair", () -> BlockEntityType.Builder.of(ChairBlockEntity::new,
             CHAIR_OAK.get(), CHAIR_SPRUCE.get(), CHAIR_ACACIA.get(), CHAIR_BAMBOO.get(),

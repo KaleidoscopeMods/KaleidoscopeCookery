@@ -4,7 +4,10 @@ import com.github.ysbbbbbb.kaleidoscopecookery.KaleidoscopeCookery;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.decoration.PlateBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.BambooTrayDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.ChoppingBoardDispenseBehavior;
+import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.FruitBasketDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.OilPotDispenseBehavior;
+import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.PotDispenseBehavior;
+import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.StockpotDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.dispenser.TeapotDispenseBehavior;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.TeacupBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.food.FoodBiteBlock;
@@ -27,7 +30,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, modid = KaleidoscopeCookery.MOD_ID)
+@EventBusSubscriber(modid = KaleidoscopeCookery.MOD_ID)
 public class CommonRegistry {
     @SubscribeEvent
     public static void onSetupEvent(FMLCommonSetupEvent event) {
@@ -115,7 +118,10 @@ public class CommonRegistry {
         DispenserBlock.registerBehavior(ModItems.OIL_POT.get(), new OilPotDispenseBehavior());
         DispenserBlock.registerBehavior(ModItems.BAMBOO_TRAY.get(), new BambooTrayDispenseBehavior());
         DispenserBlock.registerBehavior(ModItems.TEAPOT.get(), new TeapotDispenseBehavior());
+        DispenserBlock.registerBehavior(ModItems.FRUIT_BASKET.get(), new FruitBasketDispenseBehavior());
 
         ChoppingBoardDispenseBehavior.register();
+        StockpotDispenseBehavior.register();
+        PotDispenseBehavior.register();
     }
 }

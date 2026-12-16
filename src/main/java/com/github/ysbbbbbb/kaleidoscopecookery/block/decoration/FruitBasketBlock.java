@@ -12,7 +12,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +35,7 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -41,6 +44,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -62,7 +66,8 @@ public class FruitBasketBlock extends HorizontalDirectionalBlock implements Enti
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
                 .instrument(NoteBlockInstrument.BASS)
-                .sound(SoundType.BAMBOO));
+                .sound(SoundType.BAMBOO)
+                .pushReaction(PushReaction.DESTROY));
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.SOUTH)
                 .setValue(WATERLOGGED, false));
@@ -83,22 +88,58 @@ public class FruitBasketBlock extends HorizontalDirectionalBlock implements Enti
 
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (hand == InteractionHand.OFF_HAND) {
+    public ItemInteractionResult useItemOn(
+            ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult
+    ) {
+        if (hand == InteractionHand.OFF_HAND || player.isSecondaryUseActive()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.getBlockEntity(pos) instanceof FruitBasketBlockEntity fruitBasket) {
-            if (player.isSecondaryUseActive()) {
-                fruitBasket.takeOut(player);
-                return ItemInteractionResult.SUCCESS;
-            }
             ItemStack mainHandItem = player.getMainHandItem();
-            if (!mainHandItem.isEmpty() && !mainHandItem.is(ModItems.TRANSMUTATION_LUNCH_BAG.get())) {
-                fruitBasket.putOn(mainHandItem);
+            if (mainHandItem.isEmpty()) {
+                return fruitBasket.takeOut(player) ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (fruitBasket.putOn(mainHandItem)) {
                 return ItemInteractionResult.SUCCESS;
             }
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (level.isClientSide) {
+            return;
+        }
+        if (!(entity instanceof ItemEntity itemEntity) || itemEntity.isRemoved()) {
+            return;
+        }
+        ItemStack stack = itemEntity.getItem();
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof FruitBasketBlockEntity fruitBasket)) {
+            return;
+        }
+        ItemStack copy = stack.copy();
+        if (fruitBasket.putOn(copy)) {
+            if (copy.isEmpty()) {
+                itemEntity.discard();
+            } else {
+                itemEntity.setItem(copy);
+            }
+        }
+    }
+
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof FruitBasketBlockEntity fruitBasket) {
+            return ItemHandlerHelper.calcRedstoneFromInventory(fruitBasket.getItems());
+        }
+        return 0;
     }
 
     @Override

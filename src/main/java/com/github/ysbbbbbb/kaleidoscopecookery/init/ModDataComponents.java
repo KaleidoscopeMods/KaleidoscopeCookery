@@ -1,10 +1,7 @@
 package com.github.ysbbbbbb.kaleidoscopecookery.init;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.KaleidoscopeCookery;
-import com.github.ysbbbbbb.kaleidoscopecookery.item.FruitBasketItem;
-import com.github.ysbbbbbb.kaleidoscopecookery.item.RecipeItem;
-import com.github.ysbbbbbb.kaleidoscopecookery.item.TransmutationLunchBagItem;
-import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.Quality;
+import com.github.ysbbbbbb.kaleidoscopecookery.item.*;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,9 +43,21 @@ public class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build());
 
-    public static final Supplier<DataComponentType<Quality>> QUALITY = DATA_COMPONENT_TYPES.register("quality", () ->
-            DataComponentType.<Quality>builder()
-                    .persistent(Quality.CODEC)
-                    .networkSynchronized(Quality.STREAM_CODEC)
+    public static final Supplier<DataComponentType<RecipeBinderItem.ItemContainer>> RECIPE_BINDER_RECIPES = DATA_COMPONENT_TYPES.register("recipe_binder_recipes", () ->
+            DataComponentType.<RecipeBinderItem.ItemContainer>builder()
+                    .persistent(RecipeBinderItem.ItemContainer.CODEC)
+                    .networkSynchronized(RecipeBinderItem.ItemContainer.STREAM_CODEC)
+                    .build());
+
+    public static final Supplier<DataComponentType<Integer>> RECIPE_BINDER_SELECTED = DATA_COMPONENT_TYPES.register("recipe_binder_selected", () ->
+            DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
+    public static final Supplier<DataComponentType<RedLanternStringItem.LanternMarker>> RED_LANTERN_MARKER = DATA_COMPONENT_TYPES.register("red_lantern_marker", () ->
+            DataComponentType.<RedLanternStringItem.LanternMarker>builder()
+                    .persistent(RedLanternStringItem.LanternMarker.CODEC)
+                    .networkSynchronized(RedLanternStringItem.LanternMarker.STREAM_CODEC)
                     .build());
 }

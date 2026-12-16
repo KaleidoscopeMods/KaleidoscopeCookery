@@ -17,6 +17,7 @@ import com.github.ysbbbbbb.kaleidoscopecookery.crafting.soupbase.FluidSoupBase;
 import com.github.ysbbbbbb.kaleidoscopecookery.crafting.soupbase.SoupBaseManager;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.tag.TagMod;
+import com.github.ysbbbbbb.kaleidoscopecookery.inventory.itemhandler.StockpotInputHandler;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.Quality;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.QualityEvaluator;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.QualityUtils;
@@ -27,12 +28,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -47,10 +50,13 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.SoundActions;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -67,6 +73,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
     private static final String TAKEOUT_COUNT = "TakeoutCount";
     private static final String SYRUP_USES = "SyrupUses";
     private static final String LID_ITEM = "LidItem";
+    private static final String QUALITY = "Quality";
 
     private final RecipeManager.CachedCheck<StockpotInput, StockpotRecipe> quickCheck = RecipeManager.createCheck(ModRecipes.STOCKPOT_RECIPE);
     private final RecipeManager.CachedCheck<StockpotInput, FlexStockpotRecipe> flexQuickCheck = RecipeManager.createCheck(ModRecipes.FLEX_STOCKPOT_RECIPE);
@@ -85,10 +92,12 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
     private int currentTick = -1;
     private int takeoutCount = 0;
     private int syrupUses = 0;
+    private @Nullable Quality quality = null; // 仅用于提示玩家出锅时的品质等级
     /**
      * 盖子，因为盖子可以当做盾牌，所以会记录很多额外内容，需要专门保存
      */
     private ItemStack lidItem = ItemStack.EMPTY;
+    private @Nullable IItemHandler inputHandler;
 
     public StockpotBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(ModBlocks.STOCKPOT_BE.get(), pPos, pBlockState);
@@ -254,6 +263,31 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         return false;
     }
 
+    public boolean putLidByDispenser(Level level, ItemStack stack) {
+        if (this.hasLid() || !stack.is(ModItems.STOCKPOT_LID.get())) {
+            return false;
+        }
+        BlockState blockState = level.getBlockState(worldPosition);
+        this.setLidItem(stack.split(1));
+        this.setChanged();
+        level.setBlockAndUpdate(worldPosition, blockState.setValue(StockpotBlock.HAS_LID, true));
+        level.playSound(null, worldPosition, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.5F, 0.5F);
+        return true;
+    }
+
+    public void popLid(Level level) {
+        if (!this.hasLid()) {
+            return;
+        }
+        BlockState blockState = level.getBlockState(worldPosition);
+        ItemStack lid = this.getLidItem().isEmpty() ? ModItems.STOCKPOT_LID.get().getDefaultInstance() : this.getLidItem().copy();
+        this.setLidItem(ItemStack.EMPTY);
+        this.setChanged();
+        level.setBlockAndUpdate(worldPosition, blockState.setValue(StockpotBlock.HAS_LID, false));
+        BlockDrop.popResource(level, worldPosition, 0.5, lid);
+        level.playSound(null, worldPosition, SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 0.5F, 0.5F);
+    }
+
     public StockpotInput getInput() {
         return new StockpotInput(this.inputs, this.soupBaseId);
     }
@@ -302,6 +336,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.currentTick = StockpotRecipeSerializer.DEFAULT_TIME;
         this.takeoutCount = 1;
         this.syrupUses = 0;
+        this.quality = null;
     }
 
     private void applyRecipe(Level level, StockpotInput input, RecipeHolder<StockpotRecipe> recipe) {
@@ -315,6 +350,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.takeoutCount = value.syrup()
                 ? this.syrupUses
                 : Math.min(this.result.getCount(), MAX_TAKEOUT_COUNT);
+        this.quality = null;
     }
 
     private void applyFlexRecipe(Level level, StockpotInput input, RecipeHolder<FlexStockpotRecipe> recipe) {
@@ -324,16 +360,18 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.visuals = value.visuals();
         this.result = value.assemble(input, level.registryAccess());
         this.currentTick = value.time();
-        this.takeoutCount = Math.min(this.result.getCount(), MAX_TAKEOUT_COUNT);
         this.syrupUses = 0;
+        this.quality = null;
 
-        // 计算品质
+        // 计算评分并按倍率调整产出数量
         if (level instanceof ServerLevel serverLevel) {
             // 计算品质
             Quality quality = QualityEvaluator.evaluate(this.inputs, value.ingredients(), recipe.id(), serverLevel.getSeed());
-            // 将品质保存在 NBT 里，供客户端渲染使用
-            QualityUtils.setQuality(this.result, quality);
+            int finalCount = Math.min(this.result.getCount() * quality.getOutputMultiplier(), MAX_TAKEOUT_COUNT);
+            this.result.setCount(finalCount);
+            this.quality = quality;
         }
+        this.takeoutCount = Math.min(this.result.getCount(), MAX_TAKEOUT_COUNT);
     }
 
     @Nullable
@@ -377,6 +415,36 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         return false;
     }
 
+    @Nullable
+    public ItemStack addSoupBaseByDispenser(Level level, ItemStack bucket) {
+        // 必须打开盖子才能放入汤底
+        if (this.hasLid()) {
+            return null;
+        }
+        // 当前状态是放入汤底
+        if (this.status != PUT_SOUP_BASE) {
+            return null;
+        }
+        for (var entry : SoupBaseManager.getAllSoupBases().entrySet()) {
+            ResourceLocation key = entry.getKey();
+            ISoupBase soupBase = entry.getValue();
+            if (soupBase.isSoupBase(bucket)) {
+                this.soupBaseId = key;
+                this.status = PUT_INGREDIENT;
+                this.refresh();
+
+                if (soupBase instanceof FluidSoupBase fluidSoupBase) {
+                    SoundEvent sound = fluidSoupBase.getFluid().getFluidType().getSound(SoundActions.BUCKET_EMPTY);
+                    if (sound != null) {
+                        level.playSound(null, this.worldPosition, sound, SoundSource.BLOCKS, 1, 1);
+                    }
+                }
+                return soupBase.getReturnContainer(level, null, bucket);
+            }
+        }
+        return null;
+    }
+
     @Override
     public boolean removeSoupBase(Level level, LivingEntity user, ItemStack bucket) {
         // 当前是放入食材，但是还没放
@@ -396,6 +464,58 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
             return true;
         }
         return false;
+    }
+
+    public boolean canInsertIngredient(ItemStack stack) {
+        if (this.hasLid() || this.status != PUT_INGREDIENT || stack.isEmpty()) {
+            return false;
+        }
+        if (stack.is(ModItems.STOCKPOT_LID.get()) || stack.is(TagMod.INGREDIENT_BLOCKLIST)) {
+            return false;
+        }
+        return !TetraCompat.isModularItem(stack);
+    }
+
+    public void insertIngredient(int slot, ItemStack stack) {
+        if (this.level == null || !this.canInsertIngredient(stack)) {
+            return;
+        }
+        if (slot < 0 || slot >= this.inputs.size() || !this.inputs.get(slot).isEmpty()) {
+            return;
+        }
+        this.inputs.set(slot, stack.copyWithCount(1));
+        Item containerItem = ItemUtils.getContainerItem(stack);
+        if (containerItem != Items.AIR) {
+            Block.popResource(this.level, this.worldPosition.above(), containerItem.getDefaultInstance());
+        }
+        this.refresh();
+    }
+
+    public boolean absorbIngredient(Level level, ItemStack stack) {
+        if (!this.canInsertIngredient(stack)) {
+            return false;
+        }
+
+        boolean absorbed = false;
+        for (int i = 0; i < this.inputs.size() && !stack.isEmpty(); i++) {
+            if (!this.inputs.get(i).isEmpty()) {
+                continue;
+            }
+            Item containerItem = ItemUtils.getContainerItem(stack);
+            this.inputs.set(i, stack.split(1));
+            if (containerItem != Items.AIR) {
+                Block.popResource(level, this.worldPosition.above(), containerItem.getDefaultInstance());
+            }
+            absorbed = true;
+        }
+
+        if (absorbed) {
+            level.playSound(null, this.worldPosition,
+                    SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.2F,
+                    ((level.random.nextFloat() - level.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            this.refresh();
+        }
+        return absorbed;
     }
 
     public void addAllIngredients(List<ItemStack> ingredients, LivingEntity user) {
@@ -539,20 +659,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
             return true;
         }
 
-        Ingredient carrier;
-        if (this.recipeId.equals(StockpotRecipeSerializer.EMPTY_ID)) {
-            carrier = StockpotRecipeSerializer.DEFAULT_CARRIER;
-        } else {
-            var recipe = this.getRecipeById(level, this.recipeId);
-            if (recipe == null) {
-                carrier = StockpotRecipeSerializer.DEFAULT_CARRIER;
-            } else {
-                carrier = recipe.map(
-                        left -> left.value().carrier(),
-                        right -> right.value().carrier()
-                );
-            }
-        }
+        Ingredient carrier = this.getCarrier(level);
 
         // 兼容容器是否正确
         if (!carrier.isEmpty() && !carrier.test(stack)) {
@@ -566,12 +673,64 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
 
         ItemStack resultCopy = this.result.copyWithCount(1);
         ItemUtils.getItemToLivingEntity(user, resultCopy);
+
+        if (this.quality != null) {
+            QualityUtils.sendFlexResultTip(user, this.quality, this.result.getCount());
+            this.quality = null;
+        }
+
         this.takeoutCount--;
         if (this.takeoutCount <= 0) {
             this.resetAfterTakeout();
         }
         this.refresh();
         return true;
+    }
+
+    public Ingredient getCarrier(Level level) {
+        if (this.recipeId.equals(StockpotRecipeSerializer.EMPTY_ID)) {
+            return StockpotRecipeSerializer.DEFAULT_CARRIER;
+        }
+        var recipe = this.getRecipeById(level, this.recipeId);
+        if (recipe == null) {
+            return StockpotRecipeSerializer.DEFAULT_CARRIER;
+        }
+        return recipe.map(r -> r.value().carrier(), r -> r.value().carrier());
+    }
+
+    public ItemStack takeOutProductByDispenser(Level level, ItemStack carrierStack) {
+        if (this.hasLid() || this.status != FINISHED || this.result.isEmpty() || this.takeoutCount <= 0) {
+            return ItemStack.EMPTY;
+        }
+
+        if (this.syrupUses > 0) {
+            ItemStack candiedSkewer = this.getSyrupResult(level, carrierStack);
+            if (candiedSkewer.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            carrierStack.shrink(1);
+            this.syrupUses--;
+            this.takeoutCount--;
+            level.playSound(null, this.worldPosition, SoundEvents.HONEY_BLOCK_HIT, SoundSource.BLOCKS, 0.8F, 1.0F);
+            if (this.syrupUses <= 0) {
+                this.resetAfterTakeout();
+            }
+            this.refresh();
+            return candiedSkewer;
+        }
+
+        Ingredient carrier = this.getCarrier(level);
+        if (carrier.isEmpty() || !carrier.test(carrierStack)) {
+            return ItemStack.EMPTY;
+        }
+        carrierStack.shrink(1);
+        ItemStack resultCopy = this.result.copyWithCount(1);
+        this.takeoutCount--;
+        if (this.takeoutCount <= 0) {
+            this.resetAfterTakeout();
+        }
+        this.refresh();
+        return resultCopy;
     }
 
     private ItemStack getSyrupResult(Level level, ItemStack carrier) {
@@ -586,7 +745,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         return ItemStack.EMPTY;
     }
 
-    private int countIngredients() {
+    public int countIngredients() {
         int count = 0;
         for (ItemStack input : this.inputs) {
             if (!input.isEmpty()) {
@@ -605,6 +764,7 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.currentTick = -1;
         this.takeoutCount = 0;
         this.syrupUses = 0;
+        this.quality = null;
         this.renderEntity = null;
     }
 
@@ -626,6 +786,9 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         tag.putInt(CURRENT_TICK, this.currentTick);
         tag.putInt(TAKEOUT_COUNT, this.takeoutCount);
         tag.putInt(SYRUP_USES, this.syrupUses);
+        if (this.quality != null) {
+            tag.putInt(QUALITY, this.quality.getId());
+        }
         tag.put(LID_ITEM, this.lidItem.saveOptional(registries));
     }
 
@@ -656,6 +819,11 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
         this.currentTick = tag.getInt(CURRENT_TICK);
         this.takeoutCount = tag.getInt(TAKEOUT_COUNT);
         this.syrupUses = tag.getInt(SYRUP_USES);
+        if (tag.contains(QUALITY, Tag.TAG_INT)) {
+            this.quality = Quality.BY_ID.apply(tag.getInt(QUALITY));
+        } else {
+            this.quality = null;
+        }
         if (tag.contains(LID_ITEM)) {
             this.lidItem = ItemStack.parseOptional(registries, tag.getCompound(LID_ITEM));
         }
@@ -710,5 +878,12 @@ public class StockpotBlockEntity extends BaseBlockEntity implements IStockpot {
 
     public void setLidItem(ItemStack lidItem) {
         this.lidItem = lidItem;
+    }
+
+    public IItemHandler getInputHandler() {
+        if (this.inputHandler == null) {
+            this.inputHandler = new StockpotInputHandler(this);
+        }
+        return this.inputHandler;
     }
 }

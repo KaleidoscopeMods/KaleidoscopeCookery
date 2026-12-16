@@ -65,6 +65,13 @@ public class SoundDefinitionsGenerator extends SoundDefinitionsProvider {
         SoundDefinition doughTransformSound = definition().subtitle(subtitle("item.dough_transform"))
                 .with(sound("item/dough_transform"));
         this.add(ModSounds.ITEM_DOUGH_TRANSFORM.get(), doughTransformSound);
+
+        this.add(ModSounds.ITEM_RECIPE_BINDER_OPEN.get(), definition().subtitle(subtitle("item.recipe_binder.open"))
+                .with(sound("item/recipe_binder/open")));
+        this.add(ModSounds.ITEM_RECIPE_BINDER_FLIP.get(), definition().subtitle(subtitle("item.recipe_binder.flip"))
+                .with(sound("item/recipe_binder/flip")));
+        this.add(ModSounds.ITEM_RECIPE_BINDER_CLOSE.get(), definition().subtitle(subtitle("item.recipe_binder.close"))
+                .with(sound("item/recipe_binder/close")));
     }
 
     protected static SoundDefinition.Sound sound(final String name) {

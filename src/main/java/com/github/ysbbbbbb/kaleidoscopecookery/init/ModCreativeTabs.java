@@ -44,6 +44,7 @@ public class ModCreativeTabs {
                 output.accept(OilPotItem.getFullOilPot());
                 output.accept(ModItems.OIL.get());
                 output.accept(ModItems.RECIPE_ITEM.get());
+                output.accept(ModItems.RECIPE_BINDER.get());
                 output.accept(ModItems.TRANSMUTATION_LUNCH_BAG.get());
                 output.accept(ModItems.TEA_BANNER.get());
                 // 原材料
@@ -116,6 +117,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.EIGHT_IMMORTALS_TABLE.get());
                 // 红灯笼
                 output.accept(ModItems.RED_LANTERN.get());
+                output.accept(ModItems.RED_LANTERN_STRING.get());
             }).build());
 
     public static Supplier<CreativeModeTab> COOKERY_FOOD_TAB = TABS.register("cookery_food", () -> CreativeModeTab.builder()
@@ -203,9 +205,10 @@ public class ModCreativeTabs {
 
                 // 硬菜
                 FoodBiteRegistry.FOOD_DATA_MAP.keySet().forEach(foodName -> {
-                    // 疙瘩汤之前加入厚切火腿片
+                    // 疙瘩汤之前加入厚切火腿片与大力神火腿棒
                     if (foodName.equals(FoodBiteRegistry.DOUGH_DROP_SOUP)) {
                         output.accept(ModItems.COLD_CUT_HAM_SLICES.get());
+                        output.accept(ModItems.HERCULES_HAM_BAT.get());
                     }
                     var foodItem = BuiltInRegistries.ITEM.get(foodName);
                     output.accept(foodItem);

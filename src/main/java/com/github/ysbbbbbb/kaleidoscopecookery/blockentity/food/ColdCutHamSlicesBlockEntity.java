@@ -5,8 +5,8 @@ import com.github.ysbbbbbb.kaleidoscopecookery.init.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class FoodBiteThreeByThreeBlockEntity extends BaseBlockEntity {
-    public FoodBiteThreeByThreeBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlocks.FOOD_BITE_THREE_BY_THREE_BE.get(), pos, state);
+public class ColdCutHamSlicesBlockEntity extends BaseBlockEntity {
+    public ColdCutHamSlicesBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlocks.COLD_CUT_HAM_SLICES_BE.get(), pos, state);
     }
 }

@@ -10,7 +10,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 @SuppressWarnings("removal")
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, modid = KaleidoscopeCookery.MOD_ID)
+@EventBusSubscriber(modid = KaleidoscopeCookery.MOD_ID)
 public class CapabilitiesRegistry {
     @SubscribeEvent
     public static void registerGenericItemHandlers(RegisterCapabilitiesEvent event) {
@@ -21,5 +21,11 @@ public class CapabilitiesRegistry {
                 (b, side) -> side == Direction.UP ? b.getInputHandler() : null);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlocks.BAMBOO_TRAY_BE.get(),
                 BambooTrayBlockEntity::getItemHandler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlocks.FRUIT_BASKET_BE.get(),
+                (b, side) -> b.getItems());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlocks.POT_BE.get(),
+                (b, side) -> b.getInputHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlocks.STOCKPOT_BE.get(),
+                (b, side) -> b.getInputHandler());
     }
 }

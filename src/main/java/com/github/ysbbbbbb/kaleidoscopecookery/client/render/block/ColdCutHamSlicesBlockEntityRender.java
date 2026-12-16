@@ -1,9 +1,9 @@
 package com.github.ysbbbbbb.kaleidoscopecookery.client.render.block;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.KaleidoscopeCookery;
-import com.github.ysbbbbbb.kaleidoscopecookery.block.food.FoodBiteThreeByThreeBlock;
+import com.github.ysbbbbbb.kaleidoscopecookery.block.food.ColdCutHamSlicesBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.kitchen.MillstoneBlock;
-import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.food.FoodBiteThreeByThreeBlockEntity;
+import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.food.ColdCutHamSlicesBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopecookery.client.model.ColdCutHamSlicesModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -18,20 +18,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-public class FoodBiteThreeByThreeBlockEntityRender implements BlockEntityRenderer<FoodBiteThreeByThreeBlockEntity> {
+public class ColdCutHamSlicesBlockEntityRender implements BlockEntityRenderer<ColdCutHamSlicesBlockEntity> {
     private static final ResourceLocation COLD_CUT_HAM_SLICES_TEXTURE = ResourceLocation.fromNamespaceAndPath(KaleidoscopeCookery.MOD_ID, "textures/block/cold_cut_ham_slices.png");
 
     private final ColdCutHamSlicesModel coldCutHamSlicesModel;
 
-    public FoodBiteThreeByThreeBlockEntityRender(BlockEntityRendererProvider.Context context) {
+    public ColdCutHamSlicesBlockEntityRender(BlockEntityRendererProvider.Context context) {
         this.coldCutHamSlicesModel = new ColdCutHamSlicesModel(context.bakeLayer(ColdCutHamSlicesModel.LAYER_LOCATION));
     }
 
     @Override
-    public void render(FoodBiteThreeByThreeBlockEntity be, float partialTick, PoseStack poseStack,
+    public void render(ColdCutHamSlicesBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
         BlockState blockState = be.getBlockState();
-        if (!(blockState.getBlock() instanceof FoodBiteThreeByThreeBlock block)) {
+        if (!(blockState.getBlock() instanceof ColdCutHamSlicesBlock block)) {
             return;
         }
 
@@ -53,12 +53,12 @@ public class FoodBiteThreeByThreeBlockEntityRender implements BlockEntityRendere
     }
 
     @Override
-    public boolean shouldRenderOffScreen(FoodBiteThreeByThreeBlockEntity pBlockEntity) {
+    public boolean shouldRenderOffScreen(ColdCutHamSlicesBlockEntity pBlockEntity) {
         return true;
     }
 
     @Override
-    public AABB getRenderBoundingBox(FoodBiteThreeByThreeBlockEntity blockEntity) {
+    public AABB getRenderBoundingBox(ColdCutHamSlicesBlockEntity blockEntity) {
         BlockPos pos = blockEntity.getBlockPos();
         return getAABB(pos.offset(-3, 0, -3), pos.offset(3, 1, 3));
     }

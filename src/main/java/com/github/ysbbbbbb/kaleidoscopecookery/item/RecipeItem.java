@@ -15,7 +15,6 @@ import com.github.ysbbbbbb.kaleidoscopecookery.init.registry.FoodBiteRegistry;
 import com.github.ysbbbbbb.kaleidoscopecookery.inventory.tooltip.RecipeItemTooltip;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.Quality;
 import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.QualityEvaluator;
-import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.QualityUtils;
 import com.github.ysbbbbbb.kaleidoscopecookery.util.ItemUtils;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
@@ -74,7 +73,7 @@ public class RecipeItem extends BlockItem {
 
     @Nullable
     public static RecipeRecord getRecipe(ItemStack stack) {
-        if (stack.isEmpty() || !(stack.getItem() instanceof RecipeItem)) {
+        if (stack.isEmpty()) {
             return null;
         }
         return stack.get(ModDataComponents.RECIPE_RECORD);
@@ -118,14 +117,39 @@ public class RecipeItem extends BlockItem {
         BlockPos clickedPos = context.getClickedPos();
         Level level = context.getLevel();
 
+        Player player = context.getPlayer();
+        if (player == null) {
+            return super.useOn(context);
+        }
+
         BlockEntity blockEntity = level.getBlockEntity(clickedPos);
         if (blockEntity == null) {
             return super.useOn(context);
         }
 
-        // 点击厨架时，触发掉落物品
-        if (blockEntity instanceof KitchenShelfBlockEntity shelf && hasRecipe(itemInHand)) {
-            RecipeRecord record = getRecipe(itemInHand);
+        if (hasRecipe(itemInHand)) {
+            return useRecipeOn(context, itemInHand);
+        } else {
+            RecipeManager recipeManager = level.getRecipeManager();
+            return this.onRecordRecipe(level, player, blockEntity, recipeManager, itemInHand);
+        }
+    }
+
+    public static InteractionResult useRecipeOn(UseOnContext context, ItemStack recipeStack) {
+        if (!hasRecipe(recipeStack)) {
+            return InteractionResult.PASS;
+        }
+
+        BlockPos clickedPos = context.getClickedPos();
+        Level level = context.getLevel();
+
+        BlockEntity blockEntity = level.getBlockEntity(clickedPos);
+        if (blockEntity == null) {
+            return InteractionResult.PASS;
+        }
+
+        if (blockEntity instanceof KitchenShelfBlockEntity shelf) {
+            RecipeRecord record = getRecipe(recipeStack);
             if (record != null && shelf.dispenseMatching(record.input())) {
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
@@ -134,25 +158,19 @@ public class RecipeItem extends BlockItem {
 
         Player player = context.getPlayer();
         if (player == null) {
-            return super.useOn(context);
+            return InteractionResult.PASS;
         }
-
-        RecipeManager recipeManager = level.getRecipeManager();
-        if (hasRecipe(itemInHand)) {
-            return this.onPutRecipe(blockEntity, player, itemInHand);
-        } else {
-            return this.onRecordRecipe(level, player, blockEntity, recipeManager, itemInHand);
-        }
+        return onPutRecipe(blockEntity, player, recipeStack);
     }
 
-    private InteractionResult onPutRecipe(BlockEntity blockEntity, Player player, ItemStack itemInHand) {
+    private static InteractionResult onPutRecipe(BlockEntity blockEntity, Player player, ItemStack itemInHand) {
         RecipeRecord record = getRecipe(itemInHand);
         if (record == null) {
             return InteractionResult.PASS;
         }
 
         if (blockEntity instanceof PotBlockEntity pot && pot.getStatus() == IPot.PUT_INGREDIENT
-            && pot.getBlockState().getValue(PotBlock.HAS_OIL) && record.type().equals(POT)) {
+                && pot.getBlockState().getValue(PotBlock.HAS_OIL) && record.type().equals(POT)) {
             List<ItemStack> inputs = pot.getInputs().stream().filter(s -> !s.isEmpty()).toList();
             if (!inputs.isEmpty()) {
                 return InteractionResult.PASS;
@@ -172,7 +190,7 @@ public class RecipeItem extends BlockItem {
     }
 
     @NotNull
-    private InteractionResult handlePutRecipe(Player player, RecipeRecord record, Runnable success) {
+    private static InteractionResult handlePutRecipe(Player player, RecipeRecord record, Runnable success) {
         // 先对配方进行数量归纳
         Reference2IntMap<Item> need = new Reference2IntOpenHashMap<>();
         for (ItemStack s : record.input()) {
@@ -270,7 +288,7 @@ public class RecipeItem extends BlockItem {
                 return InteractionResult.PASS;
             }
             ItemStack recordStack = itemInHand.split(1);
-            RecipeResult recipeResult = getPotRecipeResult(level, recipeManager, pot, inputs, recordStack);
+            RecipeResult recipeResult = getPotRecipeResult(level, recipeManager, pot, inputs);
             setRecipe(recordStack, new RecipeRecord(inputs, recipeResult.output(), POT, recipeResult.flexRecipe()));
             ItemUtils.getItemToLivingEntity(player, recordStack);
             return InteractionResult.SUCCESS;
@@ -282,7 +300,7 @@ public class RecipeItem extends BlockItem {
                 return InteractionResult.PASS;
             }
             ItemStack recordStack = itemInHand.split(1);
-            RecipeResult recipeResult = getStockpotRecipeResult(level, recipeManager, stockpot, inputs, recordStack);
+            RecipeResult recipeResult = getStockpotRecipeResult(level, recipeManager, stockpot, inputs);
             setRecipe(recordStack, new RecipeRecord(inputs, recipeResult.output(), STOCKPOT, recipeResult.flexRecipe()));
             ItemUtils.getItemToLivingEntity(player, recordStack);
             return InteractionResult.SUCCESS;
@@ -292,7 +310,7 @@ public class RecipeItem extends BlockItem {
     }
 
     private RecipeResult getPotRecipeResult(Level level, RecipeManager recipeManager, PotBlockEntity pot,
-                                            List<ItemStack> inputs, ItemStack recordStack) {
+                                            List<ItemStack> inputs) {
         var container = pot.getContainer();
         var potRecipe = recipeManager.getRecipeFor(ModRecipes.POT_RECIPE, container, level);
         if (potRecipe.isPresent()) {
@@ -305,7 +323,7 @@ public class RecipeItem extends BlockItem {
         if (flexPotRecipe.isPresent()) {
             var recipe = flexPotRecipe.get();
             ItemStack result = recipe.value().assemble(container, level.registryAccess());
-            setQuality(level, inputs, recipe.value().ingredients(), recipe.id(), result, recordStack);
+            applyFlexOutputCount(level, inputs, recipe.value().ingredients(), recipe.id(), result, result.getMaxStackSize());
             return new RecipeResult(result, true);
         }
 
@@ -314,7 +332,7 @@ public class RecipeItem extends BlockItem {
     }
 
     private RecipeResult getStockpotRecipeResult(Level level, RecipeManager recipeManager, StockpotBlockEntity stockpot,
-                                                 List<ItemStack> inputs, ItemStack recordStack) {
+                                                 List<ItemStack> inputs) {
         var container = stockpot.getInput();
         var stockpotRecipe = recipeManager.getRecipeFor(ModRecipes.STOCKPOT_RECIPE, container, level);
         if (stockpotRecipe.isPresent()) {
@@ -327,19 +345,19 @@ public class RecipeItem extends BlockItem {
         if (flexStockpotRecipe.isPresent()) {
             var recipe = flexStockpotRecipe.get();
             ItemStack result = recipe.value().assemble(container, level.registryAccess());
-            setQuality(level, inputs, recipe.value().ingredients(), recipe.id(), result, recordStack);
+            applyFlexOutputCount(level, inputs, recipe.value().ingredients(), recipe.id(), result, StockpotBlockEntity.MAX_TAKEOUT_COUNT);
             return new RecipeResult(result, true);
         }
 
         return new RecipeResult(Items.SUSPICIOUS_STEW.getDefaultInstance(), false);
     }
 
-    private void setQuality(Level level, List<ItemStack> inputs, List<Ingredient> ingredients,
-                            ResourceLocation recipeId, ItemStack result, ItemStack recordStack) {
+    private void applyFlexOutputCount(Level level, List<ItemStack> inputs, List<Ingredient> ingredients,
+                                      ResourceLocation recipeId, ItemStack result, int maxCount) {
         if (level instanceof ServerLevel serverLevel) {
             Quality quality = QualityEvaluator.evaluate(inputs, ingredients, recipeId, serverLevel.getSeed());
-            QualityUtils.setQuality(result, quality);
-            QualityUtils.setQuality(recordStack, quality);
+            int count = Math.min(result.getCount() * quality.getOutputMultiplier(), maxCount);
+            result.setCount(count);
         }
     }
 
@@ -350,11 +368,7 @@ public class RecipeItem extends BlockItem {
             if (recipe == null) {
                 return Optional.empty();
             }
-            Quality quality = null;
-            if (QualityUtils.hasQuality(stack)) {
-                quality = QualityUtils.getQuality(stack);
-            }
-            return Optional.of(new RecipeItemTooltip(recipe, quality));
+            return Optional.of(new RecipeItemTooltip(recipe));
         }
         return Optional.empty();
     }

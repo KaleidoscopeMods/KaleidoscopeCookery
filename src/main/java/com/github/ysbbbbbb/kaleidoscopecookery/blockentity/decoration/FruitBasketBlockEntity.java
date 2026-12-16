@@ -2,6 +2,8 @@ package com.github.ysbbbbbb.kaleidoscopecookery.blockentity.decoration;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.BaseBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModBlocks;
+import com.github.ysbbbbbb.kaleidoscopecookery.init.ModItems;
+import com.github.ysbbbbbb.kaleidoscopecookery.inventory.itemhandler.FruitBasketHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -16,15 +18,15 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class FruitBasketBlockEntity extends BaseBlockEntity {
     public static final String ITEMS = "BasketItems";
-    private final ItemStackHandler items = new ItemStackHandler(8);
+    private final ItemStackHandler items = new FruitBasketHandler(this);
 
     public FruitBasketBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(ModBlocks.FRUIT_BASKET_BE.get(), pPos, pBlockState);
     }
 
-    public void putOn(ItemStack stack) {
-        if (!stack.getItem().canFitInsideContainerItems()) {
-            return;
+    public boolean putOn(ItemStack stack) {
+        if (stack.isEmpty() || !stack.getItem().canFitInsideContainerItems() || stack.is(ModItems.TRANSMUTATION_LUNCH_BAG.get())) {
+            return false;
         }
         ItemStack reminder = ItemHandlerHelper.insertItemStacked(this.items, stack.copy(), false);
         if (stack.getCount() != reminder.getCount()) {
@@ -32,11 +34,12 @@ public class FruitBasketBlockEntity extends BaseBlockEntity {
             if (this.level != null) {
                 this.level.playSound(null, this.worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS);
             }
-            this.refresh();
+            return true;
         }
+        return false;
     }
 
-    public void takeOut(Player player) {
+    public boolean takeOut(Player player) {
         for (int i = 0; i < items.getSlots(); i++) {
             ItemStack stack = items.getStackInSlot(i);
             if (!stack.isEmpty()) {
@@ -45,10 +48,10 @@ public class FruitBasketBlockEntity extends BaseBlockEntity {
                 if (this.level != null) {
                     this.level.playSound(null, this.worldPosition, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS);
                 }
-                this.refresh();
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     @Override

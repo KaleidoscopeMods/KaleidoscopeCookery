@@ -8,9 +8,12 @@ import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
@@ -47,6 +50,21 @@ public class FruitBasketItem extends BlockItem {
     @Override
     public boolean canFitInsideContainerItems() {
         return false;
+    }
+
+    @Override
+    public void onDestroyed(ItemEntity itemEntity, DamageSource damageSource) {
+        ItemStackHandler items = getItems(itemEntity.getItem());
+        List<ItemStack> stacks = Lists.newArrayList();
+        for (int i = 0; i < items.getSlots(); i++) {
+            ItemStack stack = items.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                stacks.add(stack);
+            }
+        }
+        if (!stacks.isEmpty()) {
+            ItemUtils.onContainerDestroyed(itemEntity, stacks);
+        }
     }
 
     public record ItemContainer(ItemStackHandler items) {

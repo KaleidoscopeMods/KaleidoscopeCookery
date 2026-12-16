@@ -16,7 +16,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-@EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(value = Dist.CLIENT)
 public class ModEntitiesRender {
     @SubscribeEvent
     public static void onEntityRenderers(EntityRenderersEvent.RegisterRenderers evt) {
@@ -36,5 +36,6 @@ public class ModEntitiesRender {
         event.registerLayerDefinition(NormalBannerModel.LAYER_LOCATION, NormalBannerModel::createBodyLayer);
         event.registerLayerDefinition(LeftBannerModel.LAYER_LOCATION, LeftBannerModel::createBodyLayer);
         event.registerLayerDefinition(PatternModel.LAYER_LOCATION, PatternModel::createBodyLayer);
+        event.registerLayerDefinition(RedLanternModel.LAYER_LOCATION, RedLanternModel::createBodyLayer);
     }
 }

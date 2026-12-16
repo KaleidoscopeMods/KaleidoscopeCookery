@@ -50,6 +50,7 @@ public final class ModItems {
     public static DeferredItem<Item> FRUIT_BASKET = ITEMS.register("fruit_basket", FruitBasketItem::new);
     public static DeferredItem<Item> SCARECROW = ITEMS.register("scarecrow", ScarecrowItem::new);
     public static DeferredItem<Item> RECIPE_ITEM = ITEMS.register("recipe_item", RecipeItem::new);
+    public static DeferredItem<Item> RECIPE_BINDER = ITEMS.register("recipe_binder", RecipeBinderItem::new);
     public static DeferredItem<Item> TRANSMUTATION_LUNCH_BAG = ITEMS.register("transmutation_lunch_bag", TransmutationLunchBagItem::new);
     public static DeferredItem<Item> TEA_BANNER = ITEMS.register("tea_banner", TeaBannerItem::new);
 
@@ -116,6 +117,7 @@ public final class ModItems {
     public static DeferredItem<Item> TABLE_WARPED = ITEMS.register("table_warped", () -> new BlockItem(ModBlocks.TABLE_WARPED.get(), new Item.Properties()));
     public static DeferredItem<Item> LONG_BENCH = ITEMS.register("long_bench", () -> new BlockItem(ModBlocks.LONG_BENCH.get(), new Item.Properties()));
     public static DeferredItem<Item> RED_LANTERN = ITEMS.register("red_lantern", () -> new BlockItem(ModBlocks.RED_LANTERN.get(), new Item.Properties()));
+    public static DeferredItem<Item> RED_LANTERN_STRING = ITEMS.register("red_lantern_string", RedLanternStringItem::new);
     public static DeferredItem<Item> EIGHT_IMMORTALS_TABLE = ITEMS.register("eight_immortals_table", () -> new BlockItem(ModBlocks.EIGHT_IMMORTALS_TABLE.get(), new Item.Properties()));
 
     // 蔬菜食材
@@ -216,4 +218,5 @@ public final class ModItems {
 
     // 特殊
     public static DeferredItem<Item> COLD_CUT_HAM_SLICES = ITEMS.register("cold_cut_ham_slices", () -> new LiftBlockItem(ModBlocks.COLD_CUT_HAM_SLICES.get(), "cold_cut_ham_slices"));
+    public static DeferredItem<Item> HERCULES_HAM_BAT = ITEMS.register("hercules_ham_bat", () -> new HerculesHamBatItem(ModBlocks.HERCULES_HAM_BAT.get(), "hercules_ham_bat"));
 }
