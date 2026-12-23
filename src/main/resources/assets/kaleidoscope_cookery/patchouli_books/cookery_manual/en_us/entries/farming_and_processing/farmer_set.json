@@ -1,0 +1,13 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.farmer_set.name",
+  "icon": "kaleidoscope_cookery:farmer_chest_plate",
+  "category": "kaleidoscope_cookery:farming_and_processing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.farmer_set.pages.0.text",
+      "item": "kaleidoscope_cookery:farmer_chest_plate"
+    }
+  ]
+}

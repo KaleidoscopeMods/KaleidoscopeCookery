@@ -1,0 +1,17 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.cooking.heat_source.name",
+  "icon": "kaleidoscope_cookery:stove",
+  "category": "kaleidoscope_cookery:cooking",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.heat_source.pages.0.text",
+      "item": "kaleidoscope_cookery:stove"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.heat_source.pages.1.text"
+    }
+  ]
+}

@@ -62,6 +62,8 @@ public class RedLanternStringAnchorBlockEntityRenderer implements BlockEntityRen
         Vec3 offset = anchor.getAttachOffset();
         Vec3 startWorld = anchor.getWorldAttachPoint();
         float time = level.getGameTime() + partialTick;
+        float rainLevel = level.getRainLevel(partialTick);
+        float thunderLevel = level.getThunderLevel(partialTick);
 
         poseStack.pushPose();
         poseStack.translate(offset.x, offset.y, offset.z);
@@ -69,7 +71,7 @@ public class RedLanternStringAnchorBlockEntityRenderer implements BlockEntityRen
         for (RedLanternStringAnchorBlockEntity.OutgoingConnection conn : anchor.getOutgoing()) {
             LanternStringCurve curve = conn.getOrComputeCurve(level, startWorld);
             this.renderLeashRope(level, startWorld, curve.getPoints(), poseStack, buffer);
-            this.renderLanterns(curve.getLanternPositions(), time, poseStack, buffer, packedOverlay);
+            this.renderLanterns(curve.getLanternPositions(), time, rainLevel, thunderLevel, poseStack, buffer, packedOverlay);
         }
 
         poseStack.popPose();
@@ -148,18 +150,27 @@ public class RedLanternStringAnchorBlockEntityRenderer implements BlockEntityRen
         }
     }
 
-    private void renderLanterns(List<Vec3> positions, float time, PoseStack poseStack, MultiBufferSource buffer, int packedOverlay) {
+    private void renderLanterns(List<Vec3> positions, float time, float rainLevel, float thunderLevel,
+                                PoseStack poseStack, MultiBufferSource buffer, int packedOverlay) {
         if (positions.isEmpty()) {
             return;
         }
+
+        float swayZAmplitude = 2.5F + rainLevel * 5.0F + thunderLevel * 7.5F;
+        float gustAmplitude = rainLevel * 1.5F + thunderLevel * 3.0F;
+        float swayXAmplitude = 0.8F + rainLevel * 2.2F + thunderLevel * 3.5F;
+
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(LANTERN_TEXTURE));
         for (int i = 0; i < positions.size(); i++) {
             Vec3 pos = positions.get(i);
-            float sway = Mth.sin(time * 0.06F + i * 1.3F) * 2.5F;
+            float swayZ = Mth.sin(time * 0.06F + i * 1.3F) * swayZAmplitude
+                          + Mth.sin(time * 0.13F + i * 2.1F) * gustAmplitude;
+            float swayX = Mth.cos(time * 0.05F + i * 1.7F) * swayXAmplitude;
 
             poseStack.pushPose();
             poseStack.translate(pos.x, pos.y, pos.z);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(sway));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(swayZ));
+            poseStack.mulPose(Axis.XP.rotationDegrees(swayX));
             poseStack.scale(LANTERN_SCALE, LANTERN_SCALE, LANTERN_SCALE);
             // Java 实体模型 Y 轴向下，需要旋转 180 度翻正
             // 并将挂环顶部对齐到绳索点

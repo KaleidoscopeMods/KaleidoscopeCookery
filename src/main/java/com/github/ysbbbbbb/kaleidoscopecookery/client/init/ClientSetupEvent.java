@@ -107,19 +107,6 @@ public class ClientSetupEvent {
             }
         }, ModItems.COLD_CUT_HAM_SLICES.get());
 
-        // HerculesHamBatItem - 双手举起姿势
-        event.registerItem(new IClientItemExtensions() {
-            private final HumanoidModel.ArmPose twoHandLiftPose = CustomArmPose.TWO_HAND_LIFT_POSE.getValue();
-
-            @Override
-            public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
-                if (!stack.isEmpty()) {
-                    return twoHandLiftPose;
-                }
-                return HumanoidModel.ArmPose.EMPTY;
-            }
-        }, ModItems.HERCULES_HAM_BAT.get());
-
         // StrawHatItem - 草帽模型
         event.registerItem(new IClientItemExtensions() {
             private StrawHatModel cachedModel = null;

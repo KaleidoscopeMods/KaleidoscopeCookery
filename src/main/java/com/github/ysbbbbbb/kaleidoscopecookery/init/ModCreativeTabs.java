@@ -1,6 +1,7 @@
 package com.github.ysbbbbbb.kaleidoscopecookery.init;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.KaleidoscopeCookery;
+import com.github.ysbbbbbb.kaleidoscopecookery.compat.patchouli.PatchouliCompat;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.registry.FoodBiteRegistry;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.registry.PlateRegistry;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.registry.TeacupRegistry;
@@ -10,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
@@ -21,6 +23,9 @@ public class ModCreativeTabs {
             .title(Component.translatable("item_group.kaleidoscope_cookery.cookery_main.name"))
             .icon(() -> ModItems.IRON_KITCHEN_KNIFE.get().getDefaultInstance())
             .displayItems((par, output) -> {
+                if (ModList.get().isLoaded(PatchouliCompat.PATCHOULI_ID)) {
+                    PatchouliCompat.addBookToCreativeTab(output);
+                }
                 // 厨具与杂项
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.KITCHEN_SHELF.get());

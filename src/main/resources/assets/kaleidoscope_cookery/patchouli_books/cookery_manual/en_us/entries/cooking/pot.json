@@ -1,0 +1,17 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.cooking.pot.name",
+  "icon": "kaleidoscope_cookery:pot",
+  "category": "kaleidoscope_cookery:cooking",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.pot.pages.0.text",
+      "item": "kaleidoscope_cookery:pot"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.pot.pages.1.text"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.sickle.name",
+  "icon": "kaleidoscope_cookery:sickle",
+  "category": "kaleidoscope_cookery:farming_and_processing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.sickle.pages.0.text",
+      "item": "kaleidoscope_cookery:sickle"
+    }
+  ]
+}

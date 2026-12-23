@@ -1,0 +1,17 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.cooking.steamer.name",
+  "icon": "kaleidoscope_cookery:steamer",
+  "category": "kaleidoscope_cookery:cooking",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.steamer.pages.0.text",
+      "item": "kaleidoscope_cookery:steamer"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.steamer.pages.1.text"
+    }
+  ]
+}

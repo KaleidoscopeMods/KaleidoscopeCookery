@@ -1,0 +1,17 @@
+{
+  "sortnum": 5,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.cooking.chopping_board.name",
+  "icon": "kaleidoscope_cookery:chopping_board",
+  "category": "kaleidoscope_cookery:cooking",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.chopping_board.pages.0.text",
+      "item": "kaleidoscope_cookery:chopping_board"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.chopping_board.pages.1.text"
+    }
+  ]
+}

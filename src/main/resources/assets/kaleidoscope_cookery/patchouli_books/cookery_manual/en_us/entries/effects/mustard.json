@@ -1,0 +1,12 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.mustard.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/mustard.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.mustard.pages.0.text"
+    }
+  ]
+}

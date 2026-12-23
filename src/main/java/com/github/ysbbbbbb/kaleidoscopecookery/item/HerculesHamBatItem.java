@@ -19,15 +19,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 /**
- * 大力神火腿棒：双手举起、手持减速、攻击附带击退+8与重锤音效（10s 冷却），放置后可右键进食
+ * 大力神火腿棒：手持减速、攻击附带击退+8与重锤音效（8s 冷却），放置后可右键进食
  */
-public class HerculesHamBatItem extends LiftBlockItem {
+public class HerculesHamBatItem extends WithTooltipsBlockItem {
     private static final ResourceLocation MAINHAND_SPEED_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(KaleidoscopeCookery.MOD_ID, "hercules_ham_bat_mainhand_speed");
     private static final ResourceLocation OFFHAND_SPEED_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(KaleidoscopeCookery.MOD_ID, "hercules_ham_bat_offhand_speed");
 
-    private static final int COOLDOWN_TICKS = 10 * 20;
-    private static final int HUNGER_DURATION_TICKS = 45 * 20;
-    private static final int HUNGER_AMPLIFIER = 2; // 饥饿 III
+    private static final int COOLDOWN_TICKS = 8 * 20;
+    private static final float SATURATION_COST = 5.0F;
     private static final int FOOD_COST = 5;
     private static final double KNOCKBACK_STRENGTH = 8 * 0.5; // 击退 +8
     private static final double MOVEMENT_SPEED_PENALTY = -0.3;
@@ -64,13 +63,12 @@ public class HerculesHamBatItem extends LiftBlockItem {
             level.playSound(null, target.getX(), target.getY(), target.getZ(),
                     SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.7F);
 
-            // 消耗所有饱和度、5 饱食度，并获得饥饿 III 效果 45s
+            // 消耗 5 饱和度与 5 饱食度
             FoodData foodData = player.getFoodData();
-            foodData.setSaturation(0.0F);
+            foodData.setSaturation(Math.max(0.0F, foodData.getSaturationLevel() - SATURATION_COST));
             foodData.setFoodLevel(Math.max(0, foodData.getFoodLevel() - FOOD_COST));
-            player.addEffect(new MobEffectInstance(MobEffects.HUNGER, HUNGER_DURATION_TICKS, HUNGER_AMPLIFIER));
 
-            // 10s 冷却时间
+            // 8s 冷却时间
             player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
         }
         return super.hurtEnemy(stack, target, attacker);

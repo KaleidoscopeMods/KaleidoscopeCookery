@@ -1,0 +1,10 @@
+{
+  "name": "patchouli.kaleidoscope_cookery.book.name",
+  "landing_text": "patchouli.kaleidoscope_cookery.book.landing_text",
+  "model": "kaleidoscope_cookery:cookery_manual",
+  "creative_tab": "kaleidoscope_cookery.cookery_main",
+  "show_progress": false,
+  "i18n": true,
+  "use_resource_pack": true,
+  "version": 1
+}

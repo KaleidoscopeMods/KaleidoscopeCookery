@@ -1,0 +1,17 @@
+{
+  "sortnum": 8,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.cooking.teapot.name",
+  "icon": "kaleidoscope_cookery:teapot",
+  "category": "kaleidoscope_cookery:cooking",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.teapot.pages.0.text",
+      "item": "kaleidoscope_cookery:teapot"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.teapot.pages.1.text"
+    }
+  ]
+}

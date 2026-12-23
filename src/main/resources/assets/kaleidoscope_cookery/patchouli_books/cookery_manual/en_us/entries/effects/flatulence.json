@@ -1,0 +1,12 @@
+{
+  "sortnum": 2,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.flatulence.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/flatulence.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.flatulence.pages.0.text"
+    }
+  ]
+}

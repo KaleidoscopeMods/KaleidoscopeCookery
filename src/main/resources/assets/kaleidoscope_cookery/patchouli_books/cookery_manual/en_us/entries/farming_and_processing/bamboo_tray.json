@@ -1,0 +1,21 @@
+{
+  "sortnum": 5,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.bamboo_tray.name",
+  "icon": "kaleidoscope_cookery:bamboo_tray",
+  "category": "kaleidoscope_cookery:farming_and_processing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.bamboo_tray.pages.0.text",
+      "item": "kaleidoscope_cookery:bamboo_tray"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.bamboo_tray.pages.1.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.bamboo_tray.pages.2.text"
+    }
+  ]
+}

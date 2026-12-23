@@ -1,0 +1,13 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.trash_can.name",
+  "icon": "kaleidoscope_cookery:trash_can",
+  "category": "kaleidoscope_cookery:tools_and_furniture",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.trash_can.pages.0.text",
+      "item": "kaleidoscope_cookery:trash_can"
+    }
+  ]
+}

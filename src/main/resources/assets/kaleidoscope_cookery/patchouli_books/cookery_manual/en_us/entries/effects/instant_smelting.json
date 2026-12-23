@@ -1,0 +1,12 @@
+{
+  "sortnum": 8,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.instant_smelting.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/instant_smelting.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.instant_smelting.pages.0.text"
+    }
+  ]
+}
