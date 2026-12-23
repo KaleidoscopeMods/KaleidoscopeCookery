@@ -1,0 +1,12 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.preservation.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/preservation.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.preservation.pages.0.text"
+    }
+  ]
+}

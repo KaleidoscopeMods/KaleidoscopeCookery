@@ -1,0 +1,12 @@
+{
+  "sortnum": 11,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.vitality.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/vitality.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.vitality.pages.0.text"
+    }
+  ]
+}

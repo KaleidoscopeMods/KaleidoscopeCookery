@@ -1,0 +1,17 @@
+{
+  "sortnum": 2,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.cooking.stockpot.name",
+  "icon": "kaleidoscope_cookery:stockpot",
+  "category": "kaleidoscope_cookery:cooking",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.stockpot.pages.0.text",
+      "item": "kaleidoscope_cookery:stockpot"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.stockpot.pages.1.text"
+    }
+  ]
+}

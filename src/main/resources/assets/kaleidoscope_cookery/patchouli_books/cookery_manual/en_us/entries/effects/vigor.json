@@ -1,0 +1,12 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.vigor.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/vigor.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.vigor.pages.0.text"
+    }
+  ]
+}

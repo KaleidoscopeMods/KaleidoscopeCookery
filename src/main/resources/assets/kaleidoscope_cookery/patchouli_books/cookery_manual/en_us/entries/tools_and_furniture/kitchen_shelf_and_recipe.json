@@ -1,0 +1,17 @@
+{
+  "sortnum": 4,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.kitchen_shelf_and_recipe.name",
+  "icon": "kaleidoscope_cookery:recipe_item",
+  "category": "kaleidoscope_cookery:tools_and_furniture",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.kitchen_shelf_and_recipe.pages.0.text",
+      "item": "kaleidoscope_cookery:recipe_item"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.kitchen_shelf_and_recipe.pages.1.text"
+    }
+  ]
+}

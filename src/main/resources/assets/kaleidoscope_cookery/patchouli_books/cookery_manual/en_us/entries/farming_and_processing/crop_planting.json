@@ -1,0 +1,26 @@
+{
+  "sortnum": 2,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.crop_planting.name",
+  "icon": "kaleidoscope_cookery:rice",
+  "category": "kaleidoscope_cookery:farming_and_processing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_cookery:chili_seed,kaleidoscope_cookery:lettuce_seed,kaleidoscope_cookery:tomato_seed",
+      "title": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.crop_planting.pages.0.title",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.crop_planting.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_cookery:tea_seed",
+      "title": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.crop_planting.pages.1.title",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.crop_planting.pages.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_cookery:rice",
+      "title": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.crop_planting.pages.2.title",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.crop_planting.pages.2.text"
+    }
+  ]
+}

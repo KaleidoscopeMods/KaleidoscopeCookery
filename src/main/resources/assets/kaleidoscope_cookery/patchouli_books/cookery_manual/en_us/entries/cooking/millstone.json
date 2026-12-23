@@ -1,0 +1,13 @@
+{
+  "sortnum": 7,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.cooking.millstone.name",
+  "icon": "kaleidoscope_cookery:millstone",
+  "category": "kaleidoscope_cookery:cooking",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.millstone.pages.0.text",
+      "item": "kaleidoscope_cookery:millstone"
+    }
+  ]
+}

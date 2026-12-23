@@ -1,0 +1,13 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.seed_gathering.name",
+  "icon": "kaleidoscope_cookery:straw_hat",
+  "category": "kaleidoscope_cookery:farming_and_processing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.seed_gathering.pages.0.text",
+      "item": "kaleidoscope_cookery:straw_hat"
+    }
+  ]
+}
