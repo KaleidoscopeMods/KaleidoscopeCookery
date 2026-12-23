@@ -2,6 +2,7 @@ package com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.advancements.critereon.ModEventTriggerType;
 import com.github.ysbbbbbb.kaleidoscopecookery.api.blockentity.IPot;
+import com.github.ysbbbbbb.kaleidoscopecookery.api.event.PotShovelHitEvent;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.BaseBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopecookery.compat.tetra.TetraCompat;
 import com.github.ysbbbbbb.kaleidoscopecookery.crafting.recipe.FlexPotRecipe;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -422,6 +424,11 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
 
     @Override
     public void onShovelHit(Level level, LivingEntity user, ItemStack shovel) {
+        PotShovelHitEvent.Pre preEvent = new PotShovelHitEvent.Pre(level, user, shovel, this);
+        if (MinecraftForge.EVENT_BUS.post(preEvent)) {
+            return;
+        }
+
         if (!level.isClientSide) {
             this.seed = System.currentTimeMillis();
             this.refresh();
@@ -452,6 +459,8 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
                 ModTrigger.EVENT.trigger(user, ModEventTriggerType.STIR_FRY_IN_POT);
             }
         }
+
+        MinecraftForge.EVENT_BUS.post(new PotShovelHitEvent.Post(level, user, shovel, this));
     }
 
     private void startCooking(Level level) {
