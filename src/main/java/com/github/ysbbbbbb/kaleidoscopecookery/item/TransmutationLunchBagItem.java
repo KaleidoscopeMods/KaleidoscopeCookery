@@ -172,8 +172,10 @@ public class TransmutationLunchBagItem extends Item {
         // 里面有物品
         if (hasItems(itemInHand)) {
             ItemStackHandler items = getItems(itemInHand);
+            boolean full = !player.getFoodData().needsFood();
             for (int i = 0; i < items.getSlots(); i++) {
-                if (canConsume(items.getStackInSlot(i))) {
+                ItemStack stackInSlot = items.getStackInSlot(i);
+                if (full ? stackInSlot.is(Items.POTION) : canConsume(stackInSlot)) {
                     player.startUsingItem(hand);
                     return InteractionResultHolder.consume(itemInHand);
                 }
@@ -190,25 +192,54 @@ public class TransmutationLunchBagItem extends Item {
         }
         ItemStackHandler items = getItems(bag);
         boolean consumedAny = false;
-        for (int i = 0; i < items.getSlots(); i++) {
-            ItemStack stackInSlot = items.getStackInSlot(i);
-            if (stackInSlot.isEmpty()) {
-                continue;
-            }
-
-            FoodProperties foodProperties = stackInSlot.getItem().getFoodProperties(stackInSlot, null);
-            if (foodProperties != null) {
-                while (!items.getStackInSlot(i).isEmpty() && entity instanceof Player player
-                       && player.getFoodData().getFoodLevel() < 20) {
-                    ItemStack consumed = items.extractItem(i, 1, false);
-                    consumeOne(consumed, level, entity);
-                    consumedAny = true;
+        if (entity instanceof Player player) {
+            if (!player.getFoodData().needsFood()) {
+                // 饱食度已满时，按顺序只喝一瓶药水
+                for (int i = 0; i < items.getSlots(); i++) {
+                    ItemStack stackInSlot = items.getStackInSlot(i);
+                    if (stackInSlot.is(Items.POTION)) {
+                        ItemStack consumed = items.extractItem(i, 1, false);
+                        consumeOne(consumed, level, entity);
+                        consumedAny = true;
+                        break;
+                    }
                 }
-            } else if (stackInSlot.is(Items.POTION)) {
-                while (!items.getStackInSlot(i).isEmpty()) {
+            } else {
+                // 饱食度未满时，按顺序消耗食物与药水，饱食度回满后立即停止
+                for (int i = 0; i < items.getSlots(); i++) {
+                    ItemStack stackInSlot = items.getStackInSlot(i);
+                    if (stackInSlot.isEmpty()) {
+                        continue;
+                    }
+
+                    FoodProperties foodProperties = stackInSlot.getItem().getFoodProperties(stackInSlot, entity);
+                    if (foodProperties != null) {
+                        while (!items.getStackInSlot(i).isEmpty() && player.getFoodData().needsFood()) {
+                            ItemStack consumed = items.extractItem(i, 1, false);
+                            consumeOne(consumed, level, entity);
+                            consumedAny = true;
+                        }
+                        if (!player.getFoodData().needsFood()) {
+                            break;
+                        }
+                    } else if (stackInSlot.is(Items.POTION)) {
+                        ItemStack consumed = items.extractItem(i, 1, false);
+                        consumeOne(consumed, level, entity);
+                        consumedAny = true;
+                        if (!player.getFoodData().needsFood()) {
+                            break;
+                        }
+                    }
+                }
+            }
+        } else {
+            for (int i = 0; i < items.getSlots(); i++) {
+                ItemStack stackInSlot = items.getStackInSlot(i);
+                if (stackInSlot.is(Items.POTION)) {
                     ItemStack consumed = items.extractItem(i, 1, false);
                     consumeOne(consumed, level, entity);
                     consumedAny = true;
+                    break;
                 }
             }
         }

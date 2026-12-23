@@ -72,5 +72,23 @@
       "kaleidoscope_cookery:item/dough_transform"
     ],
     "subtitle": "subtitles.kaleidoscope_cookery.item.dough_transform"
+  },
+  "item.recipe_binder.close": {
+    "sounds": [
+      "kaleidoscope_cookery:item/recipe_binder/close"
+    ],
+    "subtitle": "subtitles.kaleidoscope_cookery.item.recipe_binder.close"
+  },
+  "item.recipe_binder.flip": {
+    "sounds": [
+      "kaleidoscope_cookery:item/recipe_binder/flip"
+    ],
+    "subtitle": "subtitles.kaleidoscope_cookery.item.recipe_binder.flip"
+  },
+  "item.recipe_binder.open": {
+    "sounds": [
+      "kaleidoscope_cookery:item/recipe_binder/open"
+    ],
+    "subtitle": "subtitles.kaleidoscope_cookery.item.recipe_binder.open"
   }
 }

@@ -1,0 +1,23 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"1": "kaleidoscope_cookery:block/red_lantern_string_anchor",
+		"particle": "kaleidoscope_cookery:block/red_lantern_string_anchor"
+	},
+	"elements": [
+		{
+			"from": [6.5, 0, 6.5],
+			"to": [9.5, 3, 9.5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7.5, 0, 8.5]},
+			"faces": {
+				"north": {"uv": [7, 7, 10, 10], "texture": "#1"},
+				"east": {"uv": [7, 7, 10, 10], "texture": "#1"},
+				"south": {"uv": [7, 7, 10, 10], "texture": "#1"},
+				"west": {"uv": [7, 7, 10, 10], "texture": "#1"},
+				"up": {"uv": [7, 7, 10, 10], "texture": "#1"},
+				"down": {"uv": [7, 7, 10, 10], "texture": "#1"}
+			}
+		}
+	]
+}

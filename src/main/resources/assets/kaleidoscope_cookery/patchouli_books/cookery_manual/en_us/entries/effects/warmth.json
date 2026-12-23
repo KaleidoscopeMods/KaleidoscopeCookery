@@ -1,0 +1,12 @@
+{
+  "sortnum": 6,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.warmth.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/warmth.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.warmth.pages.0.text"
+    }
+  ]
+}

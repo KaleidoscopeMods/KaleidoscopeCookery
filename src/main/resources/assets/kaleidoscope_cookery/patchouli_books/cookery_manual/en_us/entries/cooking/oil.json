@@ -1,0 +1,17 @@
+{
+  "sortnum": 6,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.cooking.oil.name",
+  "icon": "kaleidoscope_cookery:oil",
+  "category": "kaleidoscope_cookery:cooking",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.oil.pages.0.text",
+      "item": "kaleidoscope_cookery:oil"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.cooking.oil.pages.1.text"
+    }
+  ]
+}

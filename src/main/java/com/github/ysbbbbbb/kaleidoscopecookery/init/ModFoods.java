@@ -779,4 +779,18 @@ public interface ModFoods {
     FoodProperties COLD_CUT_HAM_SLICES_BLOCK = (new FoodProperties.Builder())
             .nutrition(4).saturationMod(0.8f)
             .alwaysEat().build();
+
+    // 香煎怪物肉
+    FoodProperties PAN_SEARED_MONSTER_MEAT_BLOCK = (new FoodProperties.Builder())
+            .nutrition(2).saturationMod(0)
+            .alwaysEat().build();
+
+    FoodProperties PAN_SEARED_MONSTER_MEAT_ITEM = (new FoodProperties.Builder())
+            .nutrition(6).saturationMod(0)
+            .alwaysEat().build();
+
+    // 大力神火腿棒，只有方块形态才能进食
+    FoodProperties HERCULES_HAM_BAT_BLOCK = (new FoodProperties.Builder())
+            .nutrition(6).saturationMod(0)
+            .alwaysEat().build();
 }

@@ -158,26 +158,30 @@ public class KitchenShelfBlockEntity extends BaseBlockEntity {
             }
         }
 
-        // 按照需求，遍历链接的厨架，弹射出所需的物品
+        if (needed.isEmpty()) {
+            return false;
+        }
+
+        // 遍历链接的厨架，只要厨架内物品符合菜谱物品就弹射
         boolean dispensed = false;
-        for (Item item : needed) {
-            for (BlockPos shelfPos : KitchenShelfBlock.getConnectedShelves(level, worldPosition)) {
-                if (level.getBlockEntity(shelfPos) instanceof KitchenShelfBlockEntity shelf
-                    && shelf.dispenseOneIfMatches(item)) {
-                    dispensed = true;
-                    break;
-                }
+        for (BlockPos shelfPos : KitchenShelfBlock.getConnectedShelves(level, worldPosition)) {
+            if (level.getBlockEntity(shelfPos) instanceof KitchenShelfBlockEntity shelf
+                && shelf.dispenseOneIfMatches(needed)) {
+                dispensed = true;
             }
         }
         return dispensed;
     }
 
-    private boolean dispenseOneIfMatches(Item item) {
-        if (!this.getStoredStack().is(item)) {
+    private boolean dispenseOneIfMatches(Set<Item> items) {
+        ItemStack stored = this.getStoredStack();
+        if (stored.isEmpty() || !items.contains(stored.getItem())) {
             return false;
         }
-        ItemStack stack = inventory.extractItem(0, 1, false);
-        this.dispenseStack(this.getBlockState(), stack);
+        if (level instanceof ServerLevel) {
+            ItemStack stack = inventory.extractItem(0, 1, false);
+            this.dispenseStack(this.getBlockState(), stack);
+        }
         return true;
     }
 

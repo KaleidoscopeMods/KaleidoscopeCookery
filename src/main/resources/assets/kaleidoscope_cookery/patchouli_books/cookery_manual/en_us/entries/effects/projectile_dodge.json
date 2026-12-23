@@ -1,0 +1,12 @@
+{
+  "sortnum": 9,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.projectile_dodge.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/projectile_dodge.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.projectile_dodge.pages.0.text"
+    }
+  ]
+}

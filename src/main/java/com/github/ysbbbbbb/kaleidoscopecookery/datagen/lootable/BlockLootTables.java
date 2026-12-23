@@ -113,6 +113,7 @@ public class BlockLootTables extends BlockLootSubProvider {
         dropSelf(ModBlocks.TRASH_CAN.get());
 
         this.add(ModBlocks.TEA_BANNER.get(), noDrop());
+        this.add(ModBlocks.RED_LANTERN_STRING_ANCHOR.get(), noDrop());
 
         this.add(ModBlocks.TOMATO_CROP.get(), createCropDrops(ModBlocks.TOMATO_CROP.get(), ModItems.TOMATO.get(),
                 ModItems.TOMATO_SEED.get(), createCropBuilder(ModBlocks.TOMATO_CROP.get())));
@@ -146,6 +147,7 @@ public class BlockLootTables extends BlockLootSubProvider {
         FoodBiteRegistry.FOOD_DATA_MAP.forEach(this::dropFoodBite);
         // 特殊的方块食物
         dropFoodBite(ModBlocks.COLD_CUT_HAM_SLICES.get(), ModItems.COLD_CUT_HAM_SLICES.get(), Items.BOWL);
+        dropFoodBite(ModBlocks.HERCULES_HAM_BAT.get(), ModItems.HERCULES_HAM_BAT.get(), Items.BOWL);
 
         PlateRegistry.PLATE_DATA_MAP.forEach(this::dropPlate);
 

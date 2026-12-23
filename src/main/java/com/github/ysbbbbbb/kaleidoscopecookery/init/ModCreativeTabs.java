@@ -1,6 +1,7 @@
 package com.github.ysbbbbbb.kaleidoscopecookery.init;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.KaleidoscopeCookery;
+import com.github.ysbbbbbb.kaleidoscopecookery.compat.patchouli.PatchouliCompat;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.registry.FoodBiteRegistry;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.registry.PlateRegistry;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.registry.TeacupRegistry;
@@ -8,6 +9,7 @@ import com.github.ysbbbbbb.kaleidoscopecookery.item.OilPotItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -19,6 +21,9 @@ public class ModCreativeTabs {
             .title(Component.translatable("item_group.kaleidoscope_cookery.cookery_main.name"))
             .icon(() -> ModItems.IRON_KITCHEN_KNIFE.get().getDefaultInstance())
             .displayItems((par, output) -> {
+                if (ModList.get().isLoaded(PatchouliCompat.PATCHOULI_ID)) {
+                    PatchouliCompat.addBookToCreativeTab(output);
+                }
                 // 厨具与杂项
                 output.accept(ModItems.STOVE.get());
                 output.accept(ModItems.KITCHEN_SHELF.get());
@@ -42,6 +47,7 @@ public class ModCreativeTabs {
                 output.accept(OilPotItem.getFullOilPot());
                 output.accept(ModItems.OIL.get());
                 output.accept(ModItems.RECIPE_ITEM.get());
+                output.accept(ModItems.RECIPE_BINDER.get());
                 output.accept(ModItems.TRANSMUTATION_LUNCH_BAG.get());
                 output.accept(ModItems.TEA_BANNER.get());
                 // 原材料
@@ -114,6 +120,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.EIGHT_IMMORTALS_TABLE.get());
                 // 红灯笼
                 output.accept(ModItems.RED_LANTERN.get());
+                output.accept(ModItems.RED_LANTERN_STRING.get());
             }).build());
 
     public static RegistryObject<CreativeModeTab> COOKERY_FOOD_TAB = TABS.register("cookery_food", () -> CreativeModeTab.builder()
@@ -201,9 +208,10 @@ public class ModCreativeTabs {
 
                 // 硬菜
                 FoodBiteRegistry.FOOD_DATA_MAP.keySet().forEach(foodName -> {
-                    // 疙瘩汤之前加入厚切火腿片
+                    // 疙瘩汤之前加入厚切火腿片与大力神火腿棒
                     if (foodName.equals(FoodBiteRegistry.DOUGH_DROP_SOUP)) {
                         output.accept(ModItems.COLD_CUT_HAM_SLICES.get());
+                        output.accept(ModItems.HERCULES_HAM_BAT.get());
                     }
                     var foodItem = ForgeRegistries.ITEMS.getValue(foodName);
                     if (foodItem != null) {

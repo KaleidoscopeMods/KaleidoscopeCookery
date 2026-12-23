@@ -1,0 +1,13 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.chairs_and_tables.name",
+  "icon": "kaleidoscope_cookery:table_oak",
+  "category": "kaleidoscope_cookery:tools_and_furniture",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.chairs_and_tables.pages.0.text",
+      "item": "kaleidoscope_cookery:table_oak"
+    }
+  ]
+}

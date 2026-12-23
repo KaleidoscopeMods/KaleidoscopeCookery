@@ -1,0 +1,13 @@
+{
+  "sortnum": 2,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.tea_banner.name",
+  "icon": "kaleidoscope_cookery:tea_banner",
+  "category": "kaleidoscope_cookery:tools_and_furniture",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.tea_banner.pages.0.text",
+      "item": "kaleidoscope_cookery:tea_banner"
+    }
+  ]
+}

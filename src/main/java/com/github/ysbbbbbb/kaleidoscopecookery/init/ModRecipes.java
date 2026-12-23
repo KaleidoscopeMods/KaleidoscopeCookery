@@ -30,6 +30,7 @@ public class ModRecipes {
     public static RegistryObject<RecipeSerializer<?>> TEAPOT_SERIALIZER = RECIPE_SERIALIZERS.register("teapot", TeapotRecipeSerializer::new);
     public static RegistryObject<RecipeSerializer<?>> RICE_BOWL_SERIALIZER = RECIPE_SERIALIZERS.register("rice_bowl", RiceBowlRecipeSerializer::new);
     public static RegistryObject<RecipeSerializer<?>> BAMBOO_TRAY_SERIALIZER = RECIPE_SERIALIZERS.register("bamboo_tray", BambooTrayRecipeSerializer::new);
+    public static RegistryObject<RecipeSerializer<?>> SHAPELESS_REMAINDER_SERIALIZER = RECIPE_SERIALIZERS.register("shapeless_remainder", ShapelessRemainderRecipeSerializer::new);
 
     public static RecipeType<PotRecipe> POT_RECIPE;
     public static RecipeType<FlexPotRecipe> FLEX_POT_RECIPE;

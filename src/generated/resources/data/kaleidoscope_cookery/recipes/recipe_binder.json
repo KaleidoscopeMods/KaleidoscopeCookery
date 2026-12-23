@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "minecraft:book"
+    },
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "pattern": [
+    "SB",
+    "IB",
+    "SB"
+  ],
+  "result": {
+    "item": "kaleidoscope_cookery:recipe_binder"
+  },
+  "show_notification": true
+}

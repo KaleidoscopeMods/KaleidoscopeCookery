@@ -19,7 +19,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -53,6 +55,7 @@ public class PotBlock extends HorizontalDirectionalBlock implements EntityBlock,
     public static final BooleanProperty HAS_OIL = BooleanProperty.create("has_oil");
     public static final BooleanProperty SHOW_OIL = BooleanProperty.create("show_oil");
     public static final BooleanProperty HAS_BASE = BooleanProperty.create("has_base");
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     private static final VoxelShape AABB = Block.box(2, 0, 2, 14, 4, 14);
     private static final double DURABILITY_COST_PROBABILITY = 0.25;
@@ -68,7 +71,8 @@ public class PotBlock extends HorizontalDirectionalBlock implements EntityBlock,
                 .setValue(HAS_OIL, false)
                 .setValue(SHOW_OIL, false)
                 .setValue(WATERLOGGED, false)
-                .setValue(HAS_BASE, false));
+                .setValue(HAS_BASE, false)
+                .setValue(POWERED, false));
     }
 
     @Override
@@ -94,6 +98,51 @@ public class PotBlock extends HorizontalDirectionalBlock implements EntityBlock,
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (placer instanceof Player player && level.getBlockEntity(pos) instanceof IPot pot && pot.hasHeatSource(level)) {
             ModTrigger.EVENT.trigger(player, ModEventTriggerType.PLACE_POT_ON_HEAT_SOURCE);
+        }
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        if (!level.isClientSide && !oldState.is(state.getBlock())) {
+            this.updatePoweredState(state, level, pos, false);
+        }
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+        if (!level.isClientSide) {
+            this.updatePoweredState(state, level, pos, true);
+        }
+    }
+
+    private void updatePoweredState(BlockState state, Level level, BlockPos pos, boolean triggerStirFry) {
+        boolean powered = level.hasNeighborSignal(pos);
+        if (powered != state.getValue(POWERED)) {
+            level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_ALL);
+            if (triggerStirFry && powered && level.getBlockEntity(pos) instanceof PotBlockEntity pot) {
+                pot.stirFryByRedstone(level);
+            }
+        }
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (level.isClientSide) {
+            return;
+        }
+        if (!(entity instanceof ItemEntity itemEntity) || itemEntity.isRemoved()) {
+            return;
+        }
+        ItemStack stack = itemEntity.getItem();
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof PotBlockEntity pot)) {
+            return;
+        }
+        if (pot.absorbIngredient(level, stack)) {
+            if (stack.isEmpty()) {
+                itemEntity.discard();
+            } else {
+                itemEntity.setItem(stack);
+            }
         }
     }
 
@@ -195,7 +244,29 @@ public class PotBlock extends HorizontalDirectionalBlock implements EntityBlock,
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HAS_OIL, SHOW_OIL, HAS_BASE, FACING, WATERLOGGED);
+        builder.add(HAS_OIL, SHOW_OIL, HAS_BASE, FACING, WATERLOGGED, POWERED);
+    }
+
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (!state.getValue(HAS_OIL)) {
+            return 0;
+        }
+        if (level.getBlockEntity(pos) instanceof PotBlockEntity pot) {
+            return switch (pot.getStatus()) {
+                case IPot.PUT_INGREDIENT -> 1 + pot.countIngredients();
+                case IPot.COOKING -> 12;
+                case IPot.BURNT -> 14;
+                case IPot.FINISHED -> 15;
+                default -> 0;
+            };
+        }
+        return 0;
     }
 
     @Override

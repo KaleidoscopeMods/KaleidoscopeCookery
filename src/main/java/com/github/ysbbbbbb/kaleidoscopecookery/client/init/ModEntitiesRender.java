@@ -36,5 +36,6 @@ public class ModEntitiesRender {
         event.registerLayerDefinition(NormalBannerModel.LAYER_LOCATION, NormalBannerModel::createBodyLayer);
         event.registerLayerDefinition(LeftBannerModel.LAYER_LOCATION, LeftBannerModel::createBodyLayer);
         event.registerLayerDefinition(PatternModel.LAYER_LOCATION, PatternModel::createBodyLayer);
+        event.registerLayerDefinition(RedLanternModel.LAYER_LOCATION, RedLanternModel::createBodyLayer);
     }
 }

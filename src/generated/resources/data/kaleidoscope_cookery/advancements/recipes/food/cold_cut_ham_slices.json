@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_cooked_pork_belly": {
+    "has_cold_roasted_meat": {
       "conditions": {
         "items": [
           {
             "items": [
-              "kaleidoscope_cookery:cooked_pork_belly"
+              "kaleidoscope_cookery:cold_roasted_meat"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_cooked_pork_belly",
+      "has_cold_roasted_meat",
       "has_the_recipe"
     ]
   ],

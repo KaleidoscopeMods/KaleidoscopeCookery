@@ -2,8 +2,6 @@ package com.github.ysbbbbbb.kaleidoscopecookery.crafting.recipe;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.tag.TagCommon;
-import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.Quality;
-import com.github.ysbbbbbb.kaleidoscopecookery.item.quality.QualityUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
@@ -44,9 +42,7 @@ public class RiceBowlRecipe extends CustomRecipe {
 
     @Override
     public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
-        ItemStack assembled = result.copy();
-        copyBestQuality(container, assembled);
-        return assembled;
+        return result.copy();
     }
 
     @Override
@@ -71,27 +67,5 @@ public class RiceBowlRecipe extends CustomRecipe {
     @Override
     public RecipeSerializer<?> getSerializer() {
         return ModRecipes.RICE_BOWL_SERIALIZER.get();
-    }
-
-    private static void copyBestQuality(CraftingContainer container, ItemStack result) {
-        boolean hasQuality = false;
-        Quality bestQuality = Quality.POOR;
-
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            ItemStack ingredient = container.getItem(i);
-            if (!QualityUtils.hasQuality(ingredient)) {
-                continue;
-            }
-
-            Quality quality = QualityUtils.getQuality(ingredient);
-            if (!hasQuality || quality.getScore() > bestQuality.getScore()) {
-                bestQuality = quality;
-                hasQuality = true;
-            }
-        }
-
-        if (hasQuality) {
-            QualityUtils.setQuality(result, bestQuality);
-        }
     }
 }

@@ -1,11 +1,7 @@
 package com.github.ysbbbbbb.kaleidoscopecookery.client.init;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.KaleidoscopeCookery;
-import com.github.ysbbbbbb.kaleidoscopecookery.client.gui.overlay.PotOverlay;
-import com.github.ysbbbbbb.kaleidoscopecookery.client.gui.overlay.TeapotOverlay;
-import com.github.ysbbbbbb.kaleidoscopecookery.client.gui.overlay.TrashCanOverlay;
-import com.github.ysbbbbbb.kaleidoscopecookery.client.gui.overlay.SteamerOverlay;
-import com.github.ysbbbbbb.kaleidoscopecookery.client.gui.overlay.KitchenShelfOverlay;
+import com.github.ysbbbbbb.kaleidoscopecookery.client.gui.overlay.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.client.render.block.*;
 import com.github.ysbbbbbb.kaleidoscopecookery.client.resources.ItemRenderReplacerReloadListener;
 import com.github.ysbbbbbb.kaleidoscopecookery.compat.ponder.init.PonderCompat;
@@ -34,6 +30,7 @@ public class ClientSetupEvent {
         event.enqueueWork(() -> ItemProperties.register(ModItems.OIL_POT.get(), OilPotItem.HAS_OIL_PROPERTY, OilPotItem::getTexture));
         event.enqueueWork(() -> ItemProperties.register(ModItems.RAW_DOUGH.get(), RawDoughItem.PULL_PROPERTY, RawDoughItem::getTexture));
         event.enqueueWork(() -> ItemProperties.register(ModItems.RECIPE_ITEM.get(), RecipeItem.HAS_RECIPE_PROPERTY, RecipeItem::getTexture));
+        event.enqueueWork(() -> ItemProperties.register(ModItems.RECIPE_BINDER.get(), RecipeBinderItem.RECIPE_BINDER_STATE_PROPERTY, RecipeBinderItem::getTexture));
         event.enqueueWork(() -> ItemProperties.register(ModItems.TRANSMUTATION_LUNCH_BAG.get(), TransmutationLunchBagItem.HAS_ITEMS_PROPERTY, TransmutationLunchBagItem::getTexture));
         event.enqueueWork(() -> ItemProperties.register(ModItems.STEAMER.get(), SteamerItem.HAS_ITEMS, SteamerItem::getTexture));
 
@@ -56,10 +53,11 @@ public class ClientSetupEvent {
         BlockEntityRenderers.register(ModBlocks.MILLSTONE_BE.get(), MillstoneBlockEntityRender::new);
         BlockEntityRenderers.register(ModBlocks.RECIPE_BLOCK_BE.get(), RecipeBlockEntityRender::new);
         BlockEntityRenderers.register(ModBlocks.STEAMER_BE.get(), SteamerBlockEntityRender::new);
-        BlockEntityRenderers.register(ModBlocks.FOOD_BITE_THREE_BY_THREE_BE.get(), FoodBiteThreeByThreeBlockEntityRender::new);
+        BlockEntityRenderers.register(ModBlocks.COLD_CUT_HAM_SLICES_BE.get(), ColdCutHamSlicesBlockEntityRender::new);
         BlockEntityRenderers.register(ModBlocks.TEAPOT_BE.get(), TeapotBlockEntityRender::new);
         BlockEntityRenderers.register(ModBlocks.TRASH_CAN_BE.get(), TrashCanBlockEntityRender::new);
         BlockEntityRenderers.register(ModBlocks.TEA_BANNER_BE.get(), TeaBannerBlockEntityRenderer::new);
+        BlockEntityRenderers.register(ModBlocks.RED_LANTERN_STRING_ANCHOR_BE.get(), RedLanternStringAnchorBlockEntityRenderer::new);
     }
 
     @SubscribeEvent
@@ -69,11 +67,11 @@ public class ClientSetupEvent {
         event.registerAbove(CROSSHAIR.id(), "trash_can_overlay", new TrashCanOverlay());
         event.registerAbove(CROSSHAIR.id(), "steamer_overlay", new SteamerOverlay());
         event.registerAbove(CROSSHAIR.id(), "kitchen_shelf_overlay", new KitchenShelfOverlay());
+        event.registerAbove(CROSSHAIR.id(), "recipe_binder_overlay", new RecipeBinderOverlay());
     }
 
     @SubscribeEvent
     public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new ItemRenderReplacerReloadListener());
     }
-
 }

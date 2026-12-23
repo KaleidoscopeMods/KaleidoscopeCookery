@@ -1,0 +1,17 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.transmutation_lunch_bag.name",
+  "icon": "kaleidoscope_cookery:transmutation_lunch_bag",
+  "category": "kaleidoscope_cookery:tools_and_furniture",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.transmutation_lunch_bag.pages.0.text",
+      "item": "kaleidoscope_cookery:transmutation_lunch_bag"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.tools_and_furniture.transmutation_lunch_bag.pages.1.text"
+    }
+  ]
+}

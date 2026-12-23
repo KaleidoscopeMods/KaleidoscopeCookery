@@ -129,6 +129,9 @@ public class ItemModelGenerator extends ItemModelProvider {
         basicItem(ModItems.HOT_DRY_NOODLES.get());
         basicItem(ModItems.LABA_CONGEE.get());
 
+        basicItem(ModItems.RED_LANTERN.get());
+        basicItem(ModItems.RED_LANTERN_STRING.get());
+
         skewerItem(ModItems.GLOW_BERRY_SKEWER.get(), "glow_berry_skewer");
         skewerItem(ModItems.SWEET_BERRY_SKEWER.get(), "sweet_berry_skewer");
         skewerItem(ModItems.CHORUS_FRUIT_SKEWER.get(), "chorus_fruit_skewer");
@@ -192,6 +195,17 @@ public class ItemModelGenerator extends ItemModelProvider {
             getBuilder(recipeItem.toString())
                     .override().model(noRecipe).predicate(RecipeItem.HAS_RECIPE_PROPERTY, 0).end()
                     .override().model(hasRecipe).predicate(RecipeItem.HAS_RECIPE_PROPERTY, 1).end();
+        }
+
+        ResourceLocation recipeBinder = ForgeRegistries.ITEMS.getKey(ModItems.RECIPE_BINDER.get());
+        if (recipeBinder != null) {
+            ItemModelBuilder normal = basicItem(new ResourceLocation(KaleidoscopeCookery.MOD_ID, "recipe_binder_normal"));
+            ItemModelBuilder open = basicItem(new ResourceLocation(KaleidoscopeCookery.MOD_ID, "recipe_binder_open"));
+            ItemModelBuilder selected = basicItem(new ResourceLocation(KaleidoscopeCookery.MOD_ID, "recipe_binder_selected"));
+            getBuilder(recipeBinder.toString())
+                    .override().model(normal).predicate(RecipeBinderItem.RECIPE_BINDER_STATE_PROPERTY, RecipeBinderItem.NORMAL).end()
+                    .override().model(open).predicate(RecipeBinderItem.RECIPE_BINDER_STATE_PROPERTY, RecipeBinderItem.OPEN).end()
+                    .override().model(selected).predicate(RecipeBinderItem.RECIPE_BINDER_STATE_PROPERTY, RecipeBinderItem.SELECTED).end();
         }
 
         ResourceLocation bagItem = ForgeRegistries.ITEMS.getKey(ModItems.TRANSMUTATION_LUNCH_BAG.get());
@@ -275,7 +289,6 @@ public class ItemModelGenerator extends ItemModelProvider {
         withExistingParent("chair_warped", modLoc("block/chair/warped"));
 
         withExistingParent("long_bench", modLoc("block/long_bench/single"));
-        withExistingParent("red_lantern", modLoc("block/red_lantern"));
 
         withExistingParent("table_oak", modLoc("block/table/oak_single"));
         withExistingParent("table_spruce", modLoc("block/table/spruce_single"));
@@ -318,6 +331,18 @@ public class ItemModelGenerator extends ItemModelProvider {
                 .customLoader(SeparateTransformsModelBuilder::begin).base(blockColdCutHamSlices)
                 .perspective(ItemDisplayContext.GUI, flatColdCutHamSlices)
                 .perspective(ItemDisplayContext.FIXED, flatColdCutHamSlices);
+
+        ItemModelBuilder flatHerculesHamBat = new ItemModelBuilder(modLoc("hercules_ham_bat"), this.existingFileHelper)
+                .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                .texture("layer0", modLoc("item/hercules_ham_bat_gui"));
+        ItemModelBuilder handheldHerculesHamBat = new ItemModelBuilder(modLoc("hercules_ham_bat"), this.existingFileHelper)
+                .parent(new ModelFile.UncheckedModelFile(modLoc("item/hercules_ham_bat_handheld")));
+        getBuilder("hercules_ham_bat")
+                .guiLight(BlockModel.GuiLight.FRONT)
+                .customLoader(SeparateTransformsModelBuilder::begin).base(handheldHerculesHamBat)
+                .perspective(ItemDisplayContext.GUI, flatHerculesHamBat)
+                .perspective(ItemDisplayContext.FIXED, flatHerculesHamBat)
+                .perspective(ItemDisplayContext.GROUND, flatHerculesHamBat);
 
         ItemModelBuilder teapotItem = new ItemModelBuilder(modLoc("teapot"), this.existingFileHelper)
                 .parent(new ModelFile.UncheckedModelFile("item/generated"))

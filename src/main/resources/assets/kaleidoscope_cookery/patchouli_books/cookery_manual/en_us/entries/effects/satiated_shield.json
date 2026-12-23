@@ -1,0 +1,12 @@
+{
+  "sortnum": 4,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.effects.satiated_shield.name",
+  "icon": "kaleidoscope_cookery:textures/mob_effect/satiated_shield.png",
+  "category": "kaleidoscope_cookery:effects",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.effects.satiated_shield.pages.0.text"
+    }
+  ]
+}

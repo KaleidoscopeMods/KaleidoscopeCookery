@@ -1,0 +1,17 @@
+{
+  "sortnum": 4,
+  "name": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.scarecrow.name",
+  "icon": "kaleidoscope_cookery:scarecrow",
+  "category": "kaleidoscope_cookery:farming_and_processing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.scarecrow.pages.0.text",
+      "item": "kaleidoscope_cookery:scarecrow"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_cookery.book.entries.farming_and_processing.scarecrow.pages.1.text"
+    }
+  ]
+}
