@@ -708,7 +708,9 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put(INPUTS, ContainerHelper.saveAllItems(new CompoundTag(), this.inputs, registries));
-        tag.put(CARRIER, Ingredient.CODEC.encodeStart(NbtOps.INSTANCE, this.carrier).getOrThrow());
+        if (!this.carrier.isEmpty()) {
+            tag.put(CARRIER, Ingredient.CODEC.encodeStart(NbtOps.INSTANCE, this.carrier).getOrThrow());
+        }
         tag.put(RESULT, this.result.saveOptional(registries));
         tag.putInt(STATUS, this.status);
         tag.putInt(CURRENT_TICK, this.currentTick);
@@ -726,9 +728,13 @@ public class PotBlockEntity extends BaseBlockEntity implements IPot {
         if (tag.contains(INPUTS, Tag.TAG_COMPOUND)) {
             ContainerHelper.loadAllItems(tag.getCompound(INPUTS), this.inputs, registries);
         }
-        if (tag.contains(CARRIER, Tag.TAG_COMPOUND)) {
-            CompoundTag compound = tag.getCompound(CARRIER);
-            this.carrier = Ingredient.CODEC.decode(NbtOps.INSTANCE, compound).getOrThrow().getFirst();
+        if (tag.contains(CARRIER)) {
+            Tag carrierTag = tag.get(CARRIER);
+            this.carrier = carrierTag != null
+                    ? Ingredient.CODEC.parse(NbtOps.INSTANCE, carrierTag).result().orElse(Ingredient.EMPTY)
+                    : Ingredient.EMPTY;
+        } else {
+            this.carrier = Ingredient.EMPTY;
         }
         if (tag.contains(RESULT, Tag.TAG_COMPOUND)) {
             this.result = ItemStack.parseOptional(registries, tag.getCompound(RESULT));
