@@ -6,7 +6,10 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +60,25 @@ public class VitalityEvent {
                     zombie.setBaby(true);
                     zombie.setPos(pos);
                     level.addFreshEntity(zombie);
+                }
+            }
+
+            // 或者是猪灵
+            if (entity instanceof AbstractPiglin mob && !mob.isBaby()) {
+                // 5% 概率生成小猪
+                if (level.getRandom().nextInt(20) == 0) {
+                    Pig pig = new Pig(EntityType.PIG, level);
+                    pig.setBaby(true);
+                    pig.setPos(pos);
+                    level.addFreshEntity(pig);
+                    return;
+                }
+
+                // 否则生成幼体
+                if (type.create(level) instanceof Piglin piglin) {
+                    piglin.setBaby(true);
+                    piglin.setPos(pos);
+                    level.addFreshEntity(piglin);
                 }
             }
         }
