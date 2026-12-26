@@ -283,7 +283,10 @@ public class RecipeItem extends BlockItem {
     private InteractionResult onRecordRecipe(Level level, Player player, BlockEntity blockEntity,
                                              RecipeManager recipeManager, ItemStack itemInHand) {
         if (blockEntity instanceof PotBlockEntity pot && pot.getStatus() == IPot.PUT_INGREDIENT) {
-            List<ItemStack> inputs = pot.getInputs().stream().filter(s -> !s.isEmpty()).toList();
+            List<ItemStack> inputs = pot.getInputs().stream()
+                    .filter(s -> !s.isEmpty())
+                    .map(s -> new ItemStack(s.getItem(), s.getCount()))
+                    .toList();
             if (inputs.isEmpty()) {
                 return InteractionResult.PASS;
             }
@@ -295,7 +298,10 @@ public class RecipeItem extends BlockItem {
         }
 
         if (blockEntity instanceof StockpotBlockEntity stockpot && stockpot.getStatus() == IStockpot.PUT_INGREDIENT) {
-            List<ItemStack> inputs = stockpot.getInputs().stream().filter(s -> !s.isEmpty()).toList();
+            List<ItemStack> inputs = stockpot.getInputs().stream()
+                    .filter(s -> !s.isEmpty())
+                    .map(s -> new ItemStack(s.getItem(), s.getCount()))
+                    .toList();
             if (inputs.isEmpty()) {
                 return InteractionResult.PASS;
             }
